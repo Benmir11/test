@@ -9,12 +9,13 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 const COLS = 3;
-const COMPACT_MAX = COLS * 7; // 21 items max in compact view
+const COMPACT_MAX = COLS * 14; // 42 items max in compact view
 
 export function ListPage() {
   const { groceryItems, toggleGroceryItem, clearCheckedGrocery, markAllGrocery, addGroceryItem } = useLocalStore();
   const [expanded, setExpanded] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
+  const [showAddInput, setShowAddInput] = useState(false);
   const [newItemName, setNewItemName] = useState("");
 
   const totalEstimated = groceryItems.reduce((acc, i) => acc + (i.estimatedPrice || 0), 0);
@@ -27,6 +28,7 @@ export function ListPage() {
     if (!newItemName.trim()) return;
     addGroceryItem({ name: newItemName.trim(), checked: false, estimatedPrice: Math.floor(Math.random() * 15) + 3, emoji: "🛒" });
     setNewItemName("");
+    setShowAddInput(false);
   };
 
   const handleShare = () => {
@@ -199,7 +201,16 @@ export function ListPage() {
             {/* Header row */}
             <div className="flex items-center justify-between px-3 pt-3 pb-2.5 border-b border-white/10 relative z-10">
               <div className="flex items-center gap-2">
-                <span className="text-base">✏️</span>
+                <button
+                  onClick={() => { setShowAddInput(v => !v); setNewItemName(""); }}
+                  className={cn(
+                    "text-base transition-transform active:scale-95 select-none",
+                    showAddInput && "rotate-[-10deg]"
+                  )}
+                  title="Add item"
+                >
+                  ✏️
+                </button>
                 <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-white">
                   Grocery List
                 </span>
@@ -214,18 +225,32 @@ export function ListPage() {
               </button>
             </div>
 
-            {/* Add item row */}
-            <form onSubmit={handleAdd} className="flex items-center gap-2 px-3 py-2 border-b border-white/10 relative z-10">
-              <input
-                type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
-                placeholder="Add an item..."
-                className="flex-1 bg-transparent text-white placeholder:text-white/25 focus:outline-none"
-                style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
-              />
-              <button type="submit" className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 shadow">
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </form>
+            {/* Add item row — only visible when pencil is tapped */}
+            <AnimatePresence>
+              {showAddInput && (
+                <motion.form
+                  onSubmit={handleAdd}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden border-b border-white/10 relative z-10"
+                >
+                  <div className="flex items-center gap-2 px-3 py-2">
+                    <input
+                      autoFocus
+                      type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
+                      placeholder="Add an item..."
+                      className="flex-1 bg-transparent text-white placeholder:text-white/25 focus:outline-none"
+                      style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
+                    />
+                    <button type="submit" className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 shadow">
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
 
             {/* 3-column item rows */}
             <div className="relative z-10">
@@ -242,7 +267,7 @@ export function ListPage() {
                       key={ci}
                       onClick={() => item && toggleGroceryItem(item.id)}
                       className={cn(
-                        "flex items-center gap-1.5 px-2 py-2.5 transition-colors select-none",
+                        "flex items-center gap-1.5 px-2 py-[7px] transition-colors select-none",
                         ci < COLS - 1 && "border-r border-dashed border-white/10",
                         item ? "cursor-pointer hover:bg-white/5 active:bg-white/10" : "pointer-events-none"
                       )}
