@@ -4,23 +4,15 @@ import { MobileContainer } from "@/components/layout/MobileContainer";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { ChevronDown, ChevronUp, Expand, Lightbulb, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, Lightbulb, Plus, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-const GRID_COLS = 4;
-const GRID_ROWS = 5;
-const COMPACT_MAX = GRID_COLS * GRID_ROWS; // 20
+const COLS = 3;
+const COMPACT_MAX = COLS * 7; // 21 items max in compact view
 
 export function ListPage() {
-  const {
-    groceryItems,
-    toggleGroceryItem,
-    clearCheckedGrocery,
-    markAllGrocery,
-    addGroceryItem,
-  } = useLocalStore();
-
+  const { groceryItems, toggleGroceryItem, clearCheckedGrocery, markAllGrocery, addGroceryItem } = useLocalStore();
   const [expanded, setExpanded] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const [newItemName, setNewItemName] = useState("");
@@ -38,105 +30,18 @@ export function ListPage() {
   };
 
   const handleShare = () => {
-    const lines = groceryItems.map(i => `${i.checked ? "✅" : "◦"} ${i.emoji || ""} ${i.name}`).join("\n");
+    const lines = groceryItems.map(i => `${i.checked ? "✅" : "◦"} ${i.name}`).join("\n");
     const text = `🛒 *Grocery List*\n\n${lines}\n\n💰 Estimated: $${totalEstimated.toFixed(2)}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 
-  // ── Compact Grid Cell ───────────────────────────────────────────────────────
-  const GridCell = ({ item }: { item: typeof groceryItems[0] }) => (
-    <div
-      onClick={() => toggleGroceryItem(item.id)}
-      className={cn(
-        "relative flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-xl cursor-pointer select-none transition-all active:scale-95 overflow-hidden border",
-        item.checked
-          ? "border-primary/40 bg-primary/10"
-          : "border-[#e0d9c4] bg-white hover:bg-[#fffbf0]"
-      )}
-      style={{ aspectRatio: "1" }}
-    >
-      {item.checked && (
-        <div className="absolute inset-0 bg-primary/10 flex items-center justify-center rounded-xl pointer-events-none">
-          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
-          </svg>
-        </div>
-      )}
-      <span
-        className={cn(
-          "font-medium leading-tight text-center line-clamp-3 w-full px-0.5",
-          item.checked ? "line-through text-[#b0a888]" : "text-[#2a3a2a]"
-        )}
-        style={{ fontFamily: "'Caveat', cursive", fontSize: "13px" }}
-      >
-        {item.name}
-      </span>
-    </div>
-  );
-
-  // ── Expanded list row ───────────────────────────────────────────────────────
-  const ListRow = ({ item }: { item: typeof groceryItems[0] }) => (
-    <div
-      onClick={() => toggleGroceryItem(item.id)}
-      className="flex items-center gap-2 px-4 py-2 cursor-pointer select-none active:bg-yellow-50 transition-colors border-b border-[#ede5cc]/60 last:border-0"
-    >
-      <div className={cn(
-        "w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all",
-        item.checked ? "bg-primary border-primary" : "border-[#b0a888] bg-white"
-      )}>
-        {item.checked && (
-          <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
-          </svg>
-        )}
-      </div>
-      <span className="text-base leading-none flex-shrink-0">{item.emoji || "🛒"}</span>
-      <span
-        className={cn("flex-1 transition-all", item.checked ? "line-through text-[#b0a888]" : "text-[#2a3a2a]")}
-        style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
-      >
-        {item.name}
-      </span>
-      {item.estimatedPrice != null && (
-        <span className="text-[12px] text-[#8a7a55] flex-shrink-0" style={{ fontFamily: "'Caveat', cursive" }}>
-          ${item.estimatedPrice}
-        </span>
-      )}
-    </div>
-  );
-
-  // ── Action buttons ──────────────────────────────────────────────────────────
-  const ActionButtons = () => (
-    <div className="flex gap-2 px-3 py-2.5 border-t border-[#e0d9c4] bg-[#fdf8ec]">
-      <button
-        onClick={clearCheckedGrocery}
-        disabled={checkedCount === 0}
-        className={cn(
-          "flex-1 py-2 rounded-xl flex items-center justify-center gap-1 font-semibold shadow-sm active:scale-95 transition-all",
-          checkedCount > 0
-            ? "bg-[#f0e8d4] border border-[#d4c8a0] text-[#6b5e3a] hover:bg-[#e8dec8]"
-            : "bg-[#f7f3ea] border border-[#e8dfc0] text-[#c0b898] cursor-not-allowed opacity-60"
-        )}
-        style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}
-      >
-        <Trash2 className="w-3.5 h-3.5" />
-        Clear Done {checkedCount > 0 && `(${checkedCount})`}
-      </button>
-      <button
-        onClick={markAllGrocery}
-        disabled={groceryItems.length === 0}
-        className={cn(
-          "flex-1 py-2 rounded-xl flex items-center justify-center gap-1 font-semibold shadow-sm active:scale-95 transition-all border",
-          groceryItems.length > 0
-            ? "bg-primary text-white border-primary/80 hover:bg-primary/90"
-            : "bg-primary/30 text-white/50 border-primary/30 cursor-not-allowed opacity-60"
-        )}
-        style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}
-      >
-        ✓ Mark All
-      </button>
-    </div>
-  );
+  // Build rows of COLS items each
+  const rows: (typeof groceryItems[0] | null)[][] = [];
+  for (let i = 0; i < compactItems.length; i += COLS) {
+    const row = compactItems.slice(i, i + COLS);
+    while (row.length < COLS) row.push(null); // pad last row
+    rows.push(row);
+  }
 
   return (
     <MobileContainer>
@@ -147,40 +52,35 @@ export function ListPage() {
       <AnimatePresence>
         {expanded && (
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ type: "spring", damping: 28, stiffness: 320 }}
-            className="fixed inset-0 z-50 flex flex-col bg-[#fffdf5]"
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ type: "spring", damping: 26, stiffness: 300 }}
+            className="fixed inset-0 z-50 flex flex-col bg-[#111a17]"
             style={{ maxWidth: 430, left: "50%", transform: "translateX(-50%)" }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 pt-safe pt-4 pb-3 border-b border-[#e0d9c4] bg-[#fffdf5]">
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <span className="text-xl">✏️</span>
-                <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-[#2a3a2a]">
+                <span className="text-lg">✏️</span>
+                <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-white">
                   Grocery List
                 </span>
-                <span className="text-[11px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-semibold">
                   {groceryItems.length}
                 </span>
               </div>
-              <button
-                onClick={() => setExpanded(false)}
-                className="w-8 h-8 rounded-full bg-[#f0e8d4] border border-[#d4c8a0] flex items-center justify-center active:scale-95"
-              >
-                <X className="w-4 h-4 text-[#6b5e3a]" />
+              <button onClick={() => setExpanded(false)} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center active:scale-95">
+                <X className="w-4 h-4 text-white" />
               </button>
             </div>
 
             {/* Add item */}
-            <form onSubmit={handleAdd} className="flex items-center gap-2 px-4 py-2.5 border-b border-[#e0d9c4] bg-[#fffdf5]">
+            <form onSubmit={handleAdd} className="flex items-center gap-2 px-4 py-2.5 border-b border-white/10">
               <input
-                type="text"
-                value={newItemName}
-                onChange={e => setNewItemName(e.target.value)}
+                type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
                 placeholder="Add an item..."
-                className="flex-1 bg-transparent text-[#2a3a2a] placeholder:text-[#b0a888] focus:outline-none"
+                className="flex-1 bg-transparent text-white placeholder:text-white/30 focus:outline-none"
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
               />
               <button type="submit" className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center shadow">
@@ -188,68 +88,138 @@ export function ListPage() {
               </button>
             </form>
 
-            {/* Scrollable list — up to 100 */}
-            <div className="flex-1 overflow-y-auto hide-scrollbar">
+            {/* Full list — up to 100, 3-col grid */}
+            <div className="flex-1 overflow-y-auto hide-scrollbar relative">
+              {/* Red margin line */}
+              <div className="absolute top-0 bottom-0 left-[42px] w-[1.5px] bg-red-500/40 pointer-events-none z-10" />
+              {/* Ruled lines */}
+              <div className="absolute inset-0 pointer-events-none" style={{
+                backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 41px, rgba(255,255,255,0.05) 41px, rgba(255,255,255,0.05) 42px)",
+                backgroundPosition: "0 0",
+              }} />
+
               {groceryItems.length === 0 && (
-                <p className="text-center py-10 text-[#c0b898]" style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}>
+                <p className="text-center py-10 text-white/30" style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}>
                   List is empty, add some items 🛒
                 </p>
               )}
-              {groceryItems.slice(0, 100).map(item => (
-                <ListRow key={item.id} item={item} />
-              ))}
+
+              {/* 3-column rows */}
+              {(() => {
+                const allRows: (typeof groceryItems[0] | null)[][] = [];
+                const all = groceryItems.slice(0, 100);
+                for (let i = 0; i < all.length; i += COLS) {
+                  const row = all.slice(i, i + COLS);
+                  while (row.length < COLS) row.push(null);
+                  allRows.push(row);
+                }
+                return allRows.map((row, ri) => (
+                  <div key={ri} className="grid border-b border-white/[0.07]" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
+                    {row.map((item, ci) => (
+                      <div
+                        key={ci}
+                        onClick={() => item && toggleGroceryItem(item.id)}
+                        className={cn(
+                          "flex items-center gap-1.5 px-2 py-2.5 cursor-pointer select-none transition-colors",
+                          ci < COLS - 1 && "border-r border-dashed border-white/10",
+                          item ? "hover:bg-white/5 active:bg-white/10" : "pointer-events-none"
+                        )}
+                      >
+                        {item ? (
+                          <>
+                            <div className={cn(
+                              "w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all",
+                              item.checked ? "bg-primary border-primary" : "border-white/30 bg-transparent"
+                            )}>
+                              {item.checked && (
+                                <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
+                                </svg>
+                              )}
+                            </div>
+                            <span
+                              className={cn("text-[12px] leading-tight truncate transition-all", item.checked ? "line-through text-white/30" : "text-white/90")}
+                              style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}
+                            >
+                              {item.name}
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                ));
+              })()}
             </div>
 
-            {/* Action buttons */}
-            <ActionButtons />
+            {/* Buttons */}
+            <div className="flex gap-3 px-4 py-3 border-t border-white/10 bg-[#0e1a16]">
+              <button
+                onClick={clearCheckedGrocery}
+                disabled={checkedCount === 0}
+                className={cn(
+                  "flex-1 py-3 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-sm transition-all active:scale-95",
+                  checkedCount > 0 ? "bg-white/10 text-white hover:bg-white/15" : "bg-white/5 text-white/30 cursor-not-allowed"
+                )}
+                style={{ fontFamily: "'Caveat', cursive", fontSize: "16px" }}
+              >
+                <Trash2 className="w-4 h-4" /> Clear All
+              </button>
+              <button
+                onClick={markAllGrocery}
+                disabled={groceryItems.length === 0}
+                className={cn(
+                  "flex-1 py-3 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-sm transition-all active:scale-95",
+                  groceryItems.length > 0 ? "bg-white/10 text-white hover:bg-white/15" : "bg-white/5 text-white/30 cursor-not-allowed"
+                )}
+                style={{ fontFamily: "'Caveat', cursive", fontSize: "16px" }}
+              >
+                ✓ Mark All
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       <main className="flex-1 overflow-y-auto pb-28 px-3 hide-scrollbar">
 
-        {/* ── Paper card ── */}
-        <div className="mt-3 relative">
-          <div className="absolute -bottom-1.5 left-3 right-3 h-full bg-[#f5edd6] rounded-2xl shadow-sm" />
-          <div className="absolute -bottom-0.5 left-1.5 right-1.5 h-full bg-[#f8f3e6] rounded-2xl shadow-sm" />
+        {/* ── Notebook card (dark, matches reference image) ── */}
+        <div className="mt-3">
+          <div className="relative bg-[#111a17] rounded-2xl border border-white/10 shadow-xl overflow-hidden">
 
-          <div className="relative bg-[#fffdf5] rounded-2xl shadow-xl overflow-hidden border border-[#e8dfc0]">
+            {/* Red left margin line */}
+            <div className="absolute top-0 bottom-0 left-[42px] w-[1.5px] bg-red-500/40 pointer-events-none z-10" />
 
-            {/* Paper header */}
-            <div className="flex items-center justify-between px-3 pt-3 pb-2 border-b border-[#e0d9c4]">
+            {/* Horizontal ruled lines */}
+            <div className="absolute inset-0 pointer-events-none" style={{
+              backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 41px, rgba(255,255,255,0.05) 41px, rgba(255,255,255,0.05) 42px)",
+              backgroundPosition: "0 42px",
+            }} />
+
+            {/* Header row */}
+            <div className="flex items-center justify-between px-3 pt-3 pb-2.5 border-b border-white/10 relative z-10">
               <div className="flex items-center gap-2">
-                <span className="text-lg">✏️</span>
-                <span style={{ fontFamily: "'Caveat', cursive", fontSize: "18px" }} className="font-bold text-[#2a3a2a]">
+                <span className="text-base">✏️</span>
+                <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-white">
                   Grocery List
                 </span>
                 {groceryItems.length > 0 && (
-                  <span className="text-[10px] bg-primary/15 text-primary px-1.5 py-0.5 rounded-full font-semibold">
+                  <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-semibold">
                     {groceryItems.length}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => setExpanded(true)}
-                  className="w-7 h-7 rounded-full bg-[#f0e8d4] border border-[#d4c8a0] flex items-center justify-center active:scale-95"
-                  title="Expand list"
-                >
-                  <Expand className="w-3.5 h-3.5 text-[#6b5e3a]" />
-                </button>
-                <button className="w-7 h-7 rounded-full bg-yellow-100 border border-yellow-300 flex items-center justify-center text-yellow-500">
-                  <Lightbulb className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <button className="w-8 h-8 rounded-lg bg-yellow-400/20 border border-yellow-400/30 flex items-center justify-center text-yellow-400">
+                <Lightbulb className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Add item */}
-            <form onSubmit={handleAdd} className="flex items-center gap-2 px-3 py-1.5 border-b border-[#e0d9c4]">
+            {/* Add item row */}
+            <form onSubmit={handleAdd} className="flex items-center gap-2 px-3 py-2 border-b border-white/10 relative z-10">
               <input
-                type="text"
-                value={newItemName}
-                onChange={e => setNewItemName(e.target.value)}
+                type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
                 placeholder="Add an item..."
-                className="flex-1 bg-transparent text-[#2a3a2a] placeholder:text-[#b0a888] focus:outline-none"
+                className="flex-1 bg-transparent text-white placeholder:text-white/25 focus:outline-none"
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
               />
               <button type="submit" className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 shadow">
@@ -257,54 +227,91 @@ export function ListPage() {
               </button>
             </form>
 
-            {/* Chip / tag flow — many per row */}
-            <div className="px-2.5 py-2">
-              {groceryItems.length === 0 ? (
-                <p className="text-center py-6 text-[#c0b898]" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}>
+            {/* 3-column item rows */}
+            <div className="relative z-10">
+              {groceryItems.length === 0 && (
+                <p className="text-center py-8 text-white/25" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}>
                   List is empty, add some items 🛒
                 </p>
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {compactItems.map(item => (
-                    <button
-                      key={item.id}
-                      onClick={() => toggleGroceryItem(item.id)}
-                      className={cn(
-                        "px-2.5 py-1 rounded-full border text-[11px] font-medium leading-tight transition-all active:scale-95 select-none",
-                        item.checked
-                          ? "bg-primary/15 border-primary/40 text-[#8a9a8a] line-through"
-                          : "bg-white border-[#d8d0b8] text-[#2a3a2a] hover:bg-[#fffbf0]"
-                      )}
-                      style={{ fontFamily: "'Caveat', cursive" }}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-
-                  {moreCount > 0 && (
-                    <button
-                      onClick={() => setExpanded(true)}
-                      className="px-2.5 py-1 rounded-full border border-dashed border-primary/50 bg-primary/5 text-[11px] font-bold text-primary transition-all active:scale-95"
-                      style={{ fontFamily: "'Caveat', cursive" }}
-                    >
-                      +{moreCount} more
-                    </button>
-                  )}
-                </div>
               )}
 
+              {rows.map((row, ri) => (
+                <div key={ri} className="grid border-b border-white/[0.06]" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
+                  {row.map((item, ci) => (
+                    <div
+                      key={ci}
+                      onClick={() => item && toggleGroceryItem(item.id)}
+                      className={cn(
+                        "flex items-center gap-1.5 px-2 py-2.5 transition-colors select-none",
+                        ci < COLS - 1 && "border-r border-dashed border-white/10",
+                        item ? "cursor-pointer hover:bg-white/5 active:bg-white/10" : "pointer-events-none"
+                      )}
+                    >
+                      {item && (
+                        <>
+                          <div className={cn(
+                            "w-[14px] h-[14px] rounded-[3px] border flex items-center justify-center flex-shrink-0 transition-all",
+                            item.checked ? "bg-primary border-primary" : "border-white/40 bg-transparent"
+                          )}>
+                            {item.checked && (
+                              <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
+                              </svg>
+                            )}
+                          </div>
+                          <span
+                            className={cn("text-[13px] leading-tight truncate transition-all", item.checked ? "line-through text-white/30" : "text-white/85")}
+                            style={{ fontFamily: "'Caveat', cursive" }}
+                          >
+                            {item.name}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
+
+              {/* Expand / more button */}
               {groceryItems.length > 0 && (
                 <button
                   onClick={() => setExpanded(true)}
-                  className="w-full mt-2 py-0.5 text-[10px] text-primary/50 flex items-center justify-center gap-1 hover:text-primary transition-colors"
+                  className="w-full py-2 text-[11px] text-white/30 hover:text-primary transition-colors flex items-center justify-center gap-1"
                 >
-                  <Expand className="w-3 h-3" /> Tap to expand full list
+                  {moreCount > 0 ? `+${moreCount} more items — tap to expand` : "Tap to expand full list"}
                 </button>
               )}
             </div>
+          </div>
 
-            {/* Action buttons */}
-            <ActionButtons />
+          {/* Buttons outside the card, matching reference image */}
+          <div className="flex gap-3 mt-3">
+            <button
+              onClick={clearCheckedGrocery}
+              disabled={checkedCount === 0}
+              className={cn(
+                "flex-1 py-3.5 rounded-2xl font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 border",
+                checkedCount > 0
+                  ? "bg-[#1a2a24] border-white/10 text-white/80 hover:bg-white/10"
+                  : "bg-[#131e1a] border-white/5 text-white/25 cursor-not-allowed"
+              )}
+              style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
+            >
+              <Trash2 className="w-4 h-4" /> Clear All
+            </button>
+            <button
+              onClick={markAllGrocery}
+              disabled={groceryItems.length === 0}
+              className={cn(
+                "flex-1 py-3.5 rounded-2xl font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 border",
+                groceryItems.length > 0
+                  ? "bg-[#1a2a24] border-white/10 text-white/80 hover:bg-white/10"
+                  : "bg-[#131e1a] border-white/5 text-white/25 cursor-not-allowed"
+              )}
+              style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
+            >
+              ✓ Mark All
+            </button>
           </div>
         </div>
 
@@ -320,19 +327,13 @@ export function ListPage() {
               onClick={() => setShowComparison(v => !v)}
               className="text-xs text-primary/70 flex items-center gap-1 underline underline-offset-2"
             >
-              {showComparison ? "Hide" : "Price compare"}
-              {showComparison ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              Price compare <ChevronDown className={cn("w-3 h-3 transition-transform", showComparison && "rotate-180")} />
             </button>
           </div>
 
           <AnimatePresence>
             {showComparison && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="overflow-hidden"
-              >
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
                   {[
                     { name: "Rami Levy", initials: "RL", color: "bg-red-500/20 text-red-400", mult: 0.9, save: true },
