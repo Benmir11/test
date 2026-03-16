@@ -45,23 +45,23 @@ const initialGroceryItems: GroceryItem[] = [
 ];
 
 const initialStorageItems: StorageItem[] = [
-  { id: 1, name: "Milk", location: "fridge", shelf: "top", expiryDate: "2025-05-10", daysLeft: 1, emoji: "🥛" },
-  { id: 2, name: "Yellow Cheese", location: "fridge", shelf: "middle", expiryDate: "2025-05-13", daysLeft: 4, emoji: "🧀" },
-  { id: 3, name: "Butter", location: "fridge", shelf: "top", expiryDate: "2025-05-21", daysLeft: 12, emoji: "🧈" },
-  { id: 4, name: "Tomatoes", location: "fridge", shelf: "bottom", expiryDate: "2025-05-11", daysLeft: 2, emoji: "🍅" },
-  { id: 5, name: "Cucumber", location: "fridge", shelf: "bottom", expiryDate: "2025-05-14", daysLeft: 5, emoji: "🥒" },
-  { id: 6, name: "Onion", location: "fridge", shelf: "bottom", expiryDate: "2025-05-23", daysLeft: 14, emoji: "🧅" },
-  { id: 7, name: "Achid", location: "fridge", shelf: "middle", expiryDate: "2025-05-11", daysLeft: 2, emoji: "🍞" },
-  { id: 8, name: "Eggs", location: "fridge", shelf: "middle", expiryDate: "2025-05-19", daysLeft: 10, emoji: "🥚" },
-  
-  { id: 9, name: "Pasta", location: "pantry", shelf: "middle", expiryDate: "2025-11-05", daysLeft: 180, emoji: "🍝" },
-  { id: 10, name: "White Rice", location: "pantry", shelf: "bottom", expiryDate: "2025-09-05", daysLeft: 120, emoji: "🍚" },
-  { id: 11, name: "Basmati", location: "pantry", shelf: "bottom", expiryDate: "2025-11-25", daysLeft: 200, emoji: "🌾" },
-  { id: 12, name: "Canned Corn", location: "pantry", shelf: "top", expiryDate: "2025-06-08", daysLeft: 30, emoji: "🌽" },
-  { id: 13, name: "Canned Tuna", location: "pantry", shelf: "top", expiryDate: "2025-05-14", daysLeft: 5, emoji: "🐟" },
-  { id: 14, name: "Chickpeas", location: "pantry", shelf: "middle", expiryDate: "2025-07-08", daysLeft: 60, emoji: "🧆" },
-  { id: 15, name: "Olive Oil", location: "pantry", shelf: "bottom", expiryDate: "2025-08-07", daysLeft: 90, emoji: "🫒" },
-  { id: 16, name: "Sugar", location: "pantry", shelf: "top", expiryDate: "2026-03-05", daysLeft: 300, emoji: "🧂" },
+  { id: 1, name: "Milk", location: "fridge", shelf: "top", expiryDate: "2025-05-10", daysLeft: 1, emoji: "🥛", estimatedPrice: 3.50 },
+  { id: 2, name: "Yellow Cheese", location: "fridge", shelf: "middle", expiryDate: "2025-05-13", daysLeft: 4, emoji: "🧀", estimatedPrice: 7.90 },
+  { id: 3, name: "Butter", location: "fridge", shelf: "top", expiryDate: "2025-05-21", daysLeft: 12, emoji: "🧈", estimatedPrice: 4.20 },
+  { id: 4, name: "Tomatoes", location: "fridge", shelf: "bottom", expiryDate: "2025-05-11", daysLeft: 2, emoji: "🍅", estimatedPrice: 2.80 },
+  { id: 5, name: "Cucumber", location: "fridge", shelf: "bottom", expiryDate: "2025-05-14", daysLeft: 5, emoji: "🥒", estimatedPrice: 1.50 },
+  { id: 6, name: "Onion", location: "fridge", shelf: "bottom", expiryDate: "2025-05-23", daysLeft: 14, emoji: "🧅", estimatedPrice: 1.20 },
+  { id: 7, name: "Sourdough", location: "fridge", shelf: "middle", expiryDate: "2025-05-11", daysLeft: 2, emoji: "🍞", estimatedPrice: 5.00 },
+  { id: 8, name: "Eggs", location: "fridge", shelf: "middle", expiryDate: "2025-05-19", daysLeft: 10, emoji: "🥚", estimatedPrice: 6.50 },
+
+  { id: 9, name: "Pasta", location: "pantry", shelf: "middle", expiryDate: "2025-11-05", daysLeft: 180, emoji: "🍝", estimatedPrice: 2.50 },
+  { id: 10, name: "White Rice", location: "pantry", shelf: "bottom", expiryDate: "2025-09-05", daysLeft: 120, emoji: "🍚", estimatedPrice: 3.80 },
+  { id: 11, name: "Basmati", location: "pantry", shelf: "bottom", expiryDate: "2025-11-25", daysLeft: 200, emoji: "🌾", estimatedPrice: 4.90 },
+  { id: 12, name: "Canned Corn", location: "pantry", shelf: "top", expiryDate: "2025-06-08", daysLeft: 30, emoji: "🌽", estimatedPrice: 1.80 },
+  { id: 13, name: "Canned Tuna", location: "pantry", shelf: "top", expiryDate: "2025-05-14", daysLeft: 5, emoji: "🐟", estimatedPrice: 2.20 },
+  { id: 14, name: "Chickpeas", location: "pantry", shelf: "middle", expiryDate: "2025-07-08", daysLeft: 60, emoji: "🧆", estimatedPrice: 2.00 },
+  { id: 15, name: "Olive Oil", location: "pantry", shelf: "bottom", expiryDate: "2025-08-07", daysLeft: 90, emoji: "🫒", estimatedPrice: 8.50 },
+  { id: 16, name: "Sugar", location: "pantry", shelf: "top", expiryDate: "2026-03-05", daysLeft: 300, emoji: "🧂", estimatedPrice: 1.60 },
 ];
 
 const initialReceipts: Receipt[] = [
@@ -126,7 +126,7 @@ export const useLocalStore = create<AppState>()(
       setSidebarOpen: (isOpen) => set({ isSidebarOpen: isOpen }),
     }),
     {
-      name: 'fresh-check-storage',
+      name: 'fresh-check-storage-v2',
       partialize: (state) => ({ 
         groceryItems: state.groceryItems, 
         storageItems: state.storageItems,
