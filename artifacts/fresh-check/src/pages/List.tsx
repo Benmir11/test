@@ -4,159 +4,307 @@ import { MobileContainer } from "@/components/layout/MobileContainer";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { Lightbulb, ChevronDown, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Expand, Lightbulb, Plus, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
+const GRID_COLS = 4;
+const GRID_ROWS = 5;
+const COMPACT_MAX = GRID_COLS * GRID_ROWS; // 20
+
 export function ListPage() {
-  const { groceryItems, toggleGroceryItem, clearCheckedGrocery, markAllGrocery, addGroceryItem } = useLocalStore();
+  const {
+    groceryItems,
+    toggleGroceryItem,
+    clearCheckedGrocery,
+    markAllGrocery,
+    addGroceryItem,
+  } = useLocalStore();
+
+  const [expanded, setExpanded] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const [newItemName, setNewItemName] = useState("");
 
-  const totalEstimated = groceryItems.reduce((acc, item) => acc + (item.estimatedPrice || 0), 0);
+  const totalEstimated = groceryItems.reduce((acc, i) => acc + (i.estimatedPrice || 0), 0);
   const checkedCount = groceryItems.filter(i => i.checked).length;
+  const compactItems = groceryItems.slice(0, COMPACT_MAX);
+  const moreCount = groceryItems.length - COMPACT_MAX;
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newItemName.trim()) return;
-    addGroceryItem({ name: newItemName, checked: false, estimatedPrice: Math.floor(Math.random() * 20) + 5, emoji: "🛒" });
+    addGroceryItem({ name: newItemName.trim(), checked: false, estimatedPrice: Math.floor(Math.random() * 15) + 3, emoji: "🛒" });
     setNewItemName("");
   };
 
   const handleShare = () => {
-    const itemLines = groceryItems
-      .map(i => `${i.checked ? "✅" : "◦"} ${i.emoji || ""} ${i.name}`)
-      .join("\n");
-    const text = `🛒 *Grocery List*\n\n${itemLines}\n\n💰 Estimated: $${totalEstimated.toFixed(2)}`;
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank");
+    const lines = groceryItems.map(i => `${i.checked ? "✅" : "◦"} ${i.emoji || ""} ${i.name}`).join("\n");
+    const text = `🛒 *Grocery List*\n\n${lines}\n\n💰 Estimated: $${totalEstimated.toFixed(2)}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
+
+  // ── Compact Grid Cell ───────────────────────────────────────────────────────
+  const GridCell = ({ item }: { item: typeof groceryItems[0] }) => (
+    <div
+      onClick={() => toggleGroceryItem(item.id)}
+      className={cn(
+        "relative flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-xl cursor-pointer select-none transition-all active:scale-95 overflow-hidden border",
+        item.checked
+          ? "border-primary/40 bg-primary/10"
+          : "border-[#e0d9c4] bg-white hover:bg-[#fffbf0]"
+      )}
+      style={{ aspectRatio: "1" }}
+    >
+      {item.checked && (
+        <div className="absolute top-1 right-1">
+          <svg className="w-3 h-3 text-primary" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
+          </svg>
+        </div>
+      )}
+      <span className="text-lg leading-none">{item.emoji || "🛒"}</span>
+      <span
+        className={cn(
+          "text-[10px] font-medium leading-tight text-center line-clamp-2 w-full",
+          item.checked ? "line-through text-[#b0a888]" : "text-[#2a3a2a]"
+        )}
+        style={{ fontFamily: "'Caveat', cursive", fontSize: "11px" }}
+      >
+        {item.name}
+      </span>
+      {item.estimatedPrice != null && (
+        <span className="text-[9px] text-[#8a7a55]">${item.estimatedPrice}</span>
+      )}
+    </div>
+  );
+
+  // ── Expanded list row ───────────────────────────────────────────────────────
+  const ListRow = ({ item }: { item: typeof groceryItems[0] }) => (
+    <div
+      onClick={() => toggleGroceryItem(item.id)}
+      className="flex items-center gap-2 px-4 py-2 cursor-pointer select-none active:bg-yellow-50 transition-colors border-b border-[#ede5cc]/60 last:border-0"
+    >
+      <div className={cn(
+        "w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all",
+        item.checked ? "bg-primary border-primary" : "border-[#b0a888] bg-white"
+      )}>
+        {item.checked && (
+          <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
+          </svg>
+        )}
+      </div>
+      <span className="text-base leading-none flex-shrink-0">{item.emoji || "🛒"}</span>
+      <span
+        className={cn("flex-1 transition-all", item.checked ? "line-through text-[#b0a888]" : "text-[#2a3a2a]")}
+        style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
+      >
+        {item.name}
+      </span>
+      {item.estimatedPrice != null && (
+        <span className="text-[12px] text-[#8a7a55] flex-shrink-0" style={{ fontFamily: "'Caveat', cursive" }}>
+          ${item.estimatedPrice}
+        </span>
+      )}
+    </div>
+  );
+
+  // ── Action buttons ──────────────────────────────────────────────────────────
+  const ActionButtons = () => (
+    <div className="flex gap-2 px-3 py-2.5 border-t border-[#e0d9c4] bg-[#fdf8ec]">
+      <button
+        onClick={clearCheckedGrocery}
+        disabled={checkedCount === 0}
+        className={cn(
+          "flex-1 py-2 rounded-xl flex items-center justify-center gap-1 font-semibold shadow-sm active:scale-95 transition-all",
+          checkedCount > 0
+            ? "bg-[#f0e8d4] border border-[#d4c8a0] text-[#6b5e3a] hover:bg-[#e8dec8]"
+            : "bg-[#f7f3ea] border border-[#e8dfc0] text-[#c0b898] cursor-not-allowed opacity-60"
+        )}
+        style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+        Clear Done {checkedCount > 0 && `(${checkedCount})`}
+      </button>
+      <button
+        onClick={markAllGrocery}
+        disabled={groceryItems.length === 0}
+        className={cn(
+          "flex-1 py-2 rounded-xl flex items-center justify-center gap-1 font-semibold shadow-sm active:scale-95 transition-all border",
+          groceryItems.length > 0
+            ? "bg-primary text-white border-primary/80 hover:bg-primary/90"
+            : "bg-primary/30 text-white/50 border-primary/30 cursor-not-allowed opacity-60"
+        )}
+        style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}
+      >
+        ✓ Mark All
+      </button>
+    </div>
+  );
 
   return (
     <MobileContainer>
       <Header />
       <Sidebar />
 
-      <main className="flex-1 overflow-y-auto pb-28 px-3 hide-scrollbar">
-
-        {/* Notebook / Paper Card */}
-        <div className="mt-3 relative">
-
-          {/* Paper layers behind for depth effect */}
-          <div className="absolute -bottom-1.5 left-3 right-3 h-full bg-[#f5edd6] rounded-2xl shadow-sm" />
-          <div className="absolute -bottom-0.5 left-1.5 right-1.5 h-full bg-[#f8f3e6] rounded-2xl shadow-sm" />
-
-          {/* Main paper */}
-          <div className="relative bg-[#fffdf5] rounded-2xl shadow-xl overflow-hidden border border-[#e8dfc0]">
-
-            {/* Red margin line */}
-            <div className="absolute top-0 bottom-0 left-14 w-[1.5px] bg-red-300/60 z-10" />
-
-            {/* Horizontal ruled lines */}
-            <div className="absolute inset-0 pointer-events-none z-0"
-              style={{
-                backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 47px, #d4cbb0 47px, #d4cbb0 48px)",
-                backgroundPosition: "0 64px",
-              }}
-            />
-
-            {/* Header row */}
-            <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-[#e0d9c4] relative z-10">
-              <div className="flex items-center gap-2 pl-8">
-                <span className="text-2xl">✏️</span>
-                <span className="text-[#2a3a2a] text-xl font-bold" style={{ fontFamily: "'Caveat', cursive" }}>
+      {/* ── Full-screen expanded overlay ── */}
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 40 }}
+            transition={{ type: "spring", damping: 28, stiffness: 320 }}
+            className="fixed inset-0 z-50 flex flex-col bg-[#fffdf5]"
+            style={{ maxWidth: 430, left: "50%", transform: "translateX(-50%)" }}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-4 pt-safe pt-4 pb-3 border-b border-[#e0d9c4] bg-[#fffdf5]">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">✏️</span>
+                <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-[#2a3a2a]">
                   Grocery List
                 </span>
+                <span className="text-[11px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-semibold">
+                  {groceryItems.length}
+                </span>
               </div>
-              <button className="w-9 h-9 rounded-full bg-yellow-100 border border-yellow-300 flex items-center justify-center text-yellow-500 shadow-sm">
-                <Lightbulb className="w-4 h-4" />
+              <button
+                onClick={() => setExpanded(false)}
+                className="w-8 h-8 rounded-full bg-[#f0e8d4] border border-[#d4c8a0] flex items-center justify-center active:scale-95"
+              >
+                <X className="w-4 h-4 text-[#6b5e3a]" />
               </button>
             </div>
 
-            {/* Add item input */}
-            <form onSubmit={handleAdd} className="flex items-center gap-2 px-4 py-2 border-b border-[#e0d9c4] relative z-10">
-              <div className="w-10 flex-shrink-0" />
+            {/* Add item */}
+            <form onSubmit={handleAdd} className="flex items-center gap-2 px-4 py-2.5 border-b border-[#e0d9c4] bg-[#fffdf5]">
               <input
                 type="text"
                 value={newItemName}
-                onChange={(e) => setNewItemName(e.target.value)}
+                onChange={e => setNewItemName(e.target.value)}
                 placeholder="Add an item..."
-                className="flex-1 bg-transparent text-[#2a3a2a] placeholder:text-[#b0a888] focus:outline-none py-1"
-                style={{ fontFamily: "'Caveat', cursive", fontSize: "18px" }}
+                className="flex-1 bg-transparent text-[#2a3a2a] placeholder:text-[#b0a888] focus:outline-none"
+                style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
               />
-              <button type="submit" className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 shadow">
+              <button type="submit" className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center shadow">
                 <Plus className="w-4 h-4" />
               </button>
             </form>
 
-            {/* Items list */}
-            <div className="relative z-10 divide-y divide-[#ede5cc]/60 min-h-[200px]">
+            {/* Scrollable list — up to 100 */}
+            <div className="flex-1 overflow-y-auto hide-scrollbar">
               {groceryItems.length === 0 && (
-                <p className="text-center py-8 text-[#c0b898]" style={{ fontFamily: "'Caveat', cursive", fontSize: "18px" }}>
+                <p className="text-center py-10 text-[#c0b898]" style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}>
                   List is empty, add some items 🛒
                 </p>
               )}
-              {groceryItems.map((item) => (
-                <div
-                  key={item.id}
-                  onClick={() => toggleGroceryItem(item.id)}
-                  className="flex items-center gap-2 px-4 py-2.5 cursor-pointer select-none active:bg-yellow-50 transition-colors"
-                >
-                  {/* Checkbox */}
-                  <div className="w-10 flex-shrink-0 flex justify-center">
-                    <div className={cn(
-                      "w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
-                      item.checked
-                        ? "bg-primary border-primary"
-                        : "border-[#b0a888] bg-white"
-                    )}>
-                      {item.checked && (
-                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
-                        </svg>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Item text */}
-                  <span
-                    className={cn(
-                      "flex-1 transition-all",
-                      item.checked ? "line-through text-[#b0a888]" : "text-[#2a3a2a]"
-                    )}
-                    style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }}
-                  >
-                    {item.emoji} {item.name}
-                  </span>
-
-                  {/* Price */}
-                  {item.estimatedPrice && (
-                    <span className="text-[#8a7a55] text-sm flex-shrink-0" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}>
-                      ${item.estimatedPrice.toFixed(0)}
-                    </span>
-                  )}
-                </div>
+              {groceryItems.slice(0, 100).map(item => (
+                <ListRow key={item.id} item={item} />
               ))}
             </div>
 
-            {/* Bottom buttons row on paper */}
-            <div className="flex gap-3 px-4 py-3 border-t border-[#e0d9c4] relative z-10 bg-[#fdf8ec]">
-              <button
-                onClick={clearCheckedGrocery}
-                className="flex-1 py-2.5 rounded-xl bg-[#f0e8d4] border border-[#d4c8a0] flex items-center justify-center gap-1.5 text-[#6b5e3a] font-semibold shadow-sm active:scale-95 transition-transform"
-                style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
-              >
-                <Trash2 className="w-4 h-4" />
-                Clear All
-              </button>
-              <button
-                onClick={markAllGrocery}
-                className="flex-1 py-2.5 rounded-xl bg-primary text-white border border-primary/80 flex items-center justify-center gap-1.5 font-semibold shadow-sm active:scale-95 transition-transform"
-                style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
-              >
-                ✓ Mark All
-              </button>
+            {/* Action buttons */}
+            <ActionButtons />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <main className="flex-1 overflow-y-auto pb-28 px-3 hide-scrollbar">
+
+        {/* ── Paper card ── */}
+        <div className="mt-3 relative">
+          <div className="absolute -bottom-1.5 left-3 right-3 h-full bg-[#f5edd6] rounded-2xl shadow-sm" />
+          <div className="absolute -bottom-0.5 left-1.5 right-1.5 h-full bg-[#f8f3e6] rounded-2xl shadow-sm" />
+
+          <div className="relative bg-[#fffdf5] rounded-2xl shadow-xl overflow-hidden border border-[#e8dfc0]">
+
+            {/* Paper header */}
+            <div className="flex items-center justify-between px-3 pt-3 pb-2 border-b border-[#e0d9c4]">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">✏️</span>
+                <span style={{ fontFamily: "'Caveat', cursive", fontSize: "18px" }} className="font-bold text-[#2a3a2a]">
+                  Grocery List
+                </span>
+                {groceryItems.length > 0 && (
+                  <span className="text-[10px] bg-primary/15 text-primary px-1.5 py-0.5 rounded-full font-semibold">
+                    {groceryItems.length}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setExpanded(true)}
+                  className="w-7 h-7 rounded-full bg-[#f0e8d4] border border-[#d4c8a0] flex items-center justify-center active:scale-95"
+                  title="Expand list"
+                >
+                  <Expand className="w-3.5 h-3.5 text-[#6b5e3a]" />
+                </button>
+                <button className="w-7 h-7 rounded-full bg-yellow-100 border border-yellow-300 flex items-center justify-center text-yellow-500">
+                  <Lightbulb className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
+
+            {/* Add item */}
+            <form onSubmit={handleAdd} className="flex items-center gap-2 px-3 py-1.5 border-b border-[#e0d9c4]">
+              <input
+                type="text"
+                value={newItemName}
+                onChange={e => setNewItemName(e.target.value)}
+                placeholder="Add an item..."
+                className="flex-1 bg-transparent text-[#2a3a2a] placeholder:text-[#b0a888] focus:outline-none"
+                style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
+              />
+              <button type="submit" className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 shadow">
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            </form>
+
+            {/* 4×5 Grid */}
+            <div className="p-2">
+              {groceryItems.length === 0 ? (
+                <p className="text-center py-6 text-[#c0b898]" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}>
+                  List is empty, add some items 🛒
+                </p>
+              ) : (
+                <div
+                  className="grid gap-1.5"
+                  style={{ gridTemplateColumns: `repeat(${GRID_COLS}, 1fr)` }}
+                >
+                  {compactItems.map(item => (
+                    <GridCell key={item.id} item={item} />
+                  ))}
+
+                  {/* "More items" tile */}
+                  {moreCount > 0 && (
+                    <div
+                      onClick={() => setExpanded(true)}
+                      className="flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-xl cursor-pointer border border-dashed border-primary/40 bg-primary/5 active:scale-95 transition-all"
+                      style={{ aspectRatio: "1" }}
+                    >
+                      <span className="text-base font-bold text-primary">+{moreCount}</span>
+                      <span className="text-[9px] text-primary/70 text-center leading-tight" style={{ fontFamily: "'Caveat', cursive" }}>
+                        more
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* "View all" tap hint when items exactly fit or fewer */}
+              {groceryItems.length > 0 && moreCount <= 0 && (
+                <button
+                  onClick={() => setExpanded(true)}
+                  className="w-full mt-1.5 py-1 text-[10px] text-primary/60 flex items-center justify-center gap-1 hover:text-primary transition-colors"
+                >
+                  <Expand className="w-3 h-3" /> Tap to expand
+                </button>
+              )}
+            </div>
+
+            {/* Action buttons */}
+            <ActionButtons />
           </div>
         </div>
 
@@ -165,16 +313,51 @@ export function ListPage() {
           <div className="flex items-end justify-between">
             <div>
               <p className="text-xs text-primary font-medium mb-0.5">Estimated</p>
-              <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold text-white">${totalEstimated.toFixed(2)}</span>
-              </div>
+              <span className="text-3xl font-bold text-white">${totalEstimated.toFixed(2)}</span>
               <p className="text-[11px] text-muted-foreground mt-0.5">{checkedCount} of {groceryItems.length} checked</p>
             </div>
-            <button className="text-xs text-primary/70 underline underline-offset-2">Tap for breakdown</button>
+            <button
+              onClick={() => setShowComparison(v => !v)}
+              className="text-xs text-primary/70 flex items-center gap-1 underline underline-offset-2"
+            >
+              {showComparison ? "Hide" : "Price compare"}
+              {showComparison ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
           </div>
+
+          <AnimatePresence>
+            {showComparison && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+                  {[
+                    { name: "Rami Levy", initials: "RL", color: "bg-red-500/20 text-red-400", mult: 0.9, save: true },
+                    { name: "Shufersal", initials: "SH", color: "bg-blue-500/20 text-blue-400", mult: 1.05, save: false },
+                    { name: "Victory", initials: "VI", color: "bg-orange-500/20 text-orange-400", mult: 0.97, save: true },
+                  ].map(store => (
+                    <div key={store.name} className={cn("flex items-center justify-between p-2.5 rounded-xl", store.save ? "bg-primary/10 border border-primary/20" : "bg-black/30")}>
+                      <div className="flex items-center gap-2">
+                        <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold", store.color)}>{store.initials}</div>
+                        <span className={cn("font-medium text-sm", !store.save && "text-muted-foreground")}>{store.name}</span>
+                        {store.save && <span className="text-[9px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full">🏆 Best</span>}
+                      </div>
+                      <div className="text-right">
+                        <div className={cn("font-bold text-sm", store.save ? "text-primary" : "text-muted-foreground")}>${(totalEstimated * store.mult).toFixed(2)}</div>
+                        {store.save && <div className="text-[9px] text-primary">Save ${(totalEstimated * (1 - store.mult)).toFixed(2)}</div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        {/* WhatsApp Share Button */}
+        {/* WhatsApp Share */}
         <button
           onClick={handleShare}
           className="w-full mt-4 py-4 rounded-2xl font-bold text-white flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
@@ -185,59 +368,6 @@ export function ListPage() {
           </svg>
           Share with partner
         </button>
-
-        {/* Smart Price Comparison */}
-        <div className="mt-4 mb-2 bg-card rounded-2xl border border-white/5 overflow-hidden">
-          <button
-            onClick={() => setShowComparison(!showComparison)}
-            className="w-full p-4 flex items-center justify-between hover:bg-white/5 transition-colors"
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-base">💰</span>
-              <span className="font-semibold text-sm">Smart Price Comparison</span>
-            </div>
-            <motion.div animate={{ rotate: showComparison ? 180 : 0 }}>
-              <ChevronDown className="w-4 h-4 text-muted-foreground" />
-            </motion.div>
-          </button>
-
-          <AnimatePresence>
-            {showComparison && (
-              <motion.div
-                initial={{ height: 0 }}
-                animate={{ height: "auto" }}
-                exit={{ height: 0 }}
-                className="overflow-hidden"
-              >
-                <div className="p-4 space-y-2 border-t border-white/5">
-                  {[
-                    { name: "Rami Levy", initials: "RL", color: "bg-red-500/20 text-red-400", mult: 0.9, save: true },
-                    { name: "Shufersal", initials: "SH", color: "bg-blue-500/20 text-blue-400", mult: 1.05, save: false },
-                    { name: "Victory", initials: "VI", color: "bg-orange-500/20 text-orange-400", mult: 0.97, save: true },
-                  ].map(store => (
-                    <div key={store.name} className={cn("flex items-center justify-between p-3 rounded-xl", store.save ? "bg-primary/10 border border-primary/20" : "bg-black/30")}>
-                      <div className="flex items-center gap-3">
-                        <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold", store.color)}>
-                          {store.initials}
-                        </div>
-                        <span className={cn("font-medium text-sm", !store.save && "text-muted-foreground")}>{store.name}</span>
-                        {store.save && <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full">🏆 Best</span>}
-                      </div>
-                      <div className="text-right">
-                        <div className={cn("font-bold text-sm", store.save ? "text-primary" : "text-muted-foreground")}>
-                          ${(totalEstimated * store.mult).toFixed(2)}
-                        </div>
-                        {store.save && (
-                          <div className="text-[10px] text-primary">Save ${(totalEstimated * (1 - store.mult)).toFixed(2)}</div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
 
       </main>
       <BottomNav />
