@@ -22,6 +22,7 @@ interface AppState {
   storageItems: StorageItem[];
   addStorageItem: (item: Omit<StorageItem, 'id'>) => void;
   updateStorageItemDays: (id: number, daysLeft: number) => void;
+  removeStorageItem: (id: number) => void;
 
   // Receipts
   receipts: Receipt[];
@@ -109,6 +110,9 @@ export const useLocalStore = create<AppState>()(
         storageItems: state.storageItems.map(item =>
           item.id === id ? { ...item, daysLeft } : item
         )
+      })),
+      removeStorageItem: (id) => set((state) => ({
+        storageItems: state.storageItems.filter(item => item.id !== id)
       })),
 
       receipts: initialReceipts,
