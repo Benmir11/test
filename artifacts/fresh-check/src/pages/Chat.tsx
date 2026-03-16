@@ -3,7 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { Camera, Mic, Send, ScanLine } from "lucide-react";
+import { Camera, Check, Mic, Send, ScanLine } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function ChatPage() {
