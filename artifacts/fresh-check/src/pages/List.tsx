@@ -27,7 +27,7 @@ export function ListPage() {
     const itemLines = groceryItems
       .map(i => `${i.checked ? "✅" : "◦"} ${i.emoji || ""} ${i.name}`)
       .join("\n");
-    const text = `🛒 *Grocery List*\n\n${itemLines}\n\n💰 Estimated: ₪${totalEstimated.toFixed(2)}`;
+    const text = `🛒 *Grocery List*\n\n${itemLines}\n\n💰 Estimated: $${totalEstimated.toFixed(2)}`;
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
   };
@@ -80,7 +80,7 @@ export function ListPage() {
                 type="text"
                 value={newItemName}
                 onChange={(e) => setNewItemName(e.target.value)}
-                placeholder="הוסף פריט..."
+                placeholder="Add an item..."
                 className="flex-1 bg-transparent text-[#2a3a2a] placeholder:text-[#b0a888] focus:outline-none py-1"
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "18px" }}
               />
@@ -93,7 +93,7 @@ export function ListPage() {
             <div className="relative z-10 divide-y divide-[#ede5cc]/60 min-h-[200px]">
               {groceryItems.length === 0 && (
                 <p className="text-center py-8 text-[#c0b898]" style={{ fontFamily: "'Caveat', cursive", fontSize: "18px" }}>
-                  הרשימה ריקה, הוסף פריטים 🛒
+                  List is empty, add some items 🛒
                 </p>
               )}
               {groceryItems.map((item) => (
@@ -132,7 +132,7 @@ export function ListPage() {
                   {/* Price */}
                   {item.estimatedPrice && (
                     <span className="text-[#8a7a55] text-sm flex-shrink-0" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}>
-                      ₪{item.estimatedPrice.toFixed(0)}
+                      ${item.estimatedPrice.toFixed(0)}
                     </span>
                   )}
                 </div>
@@ -147,14 +147,14 @@ export function ListPage() {
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
               >
                 <Trash2 className="w-4 h-4" />
-                מחק הכל
+                Clear All
               </button>
               <button
                 onClick={markAllGrocery}
                 className="flex-1 py-2.5 rounded-xl bg-primary text-white border border-primary/80 flex items-center justify-center gap-1.5 font-semibold shadow-sm active:scale-95 transition-transform"
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
               >
-                ✓ סמן הכל
+                ✓ Mark All
               </button>
             </div>
           </div>
@@ -166,7 +166,7 @@ export function ListPage() {
             <div>
               <p className="text-xs text-primary font-medium mb-0.5">Estimated</p>
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold text-white">₪{totalEstimated.toFixed(2)}</span>
+                <span className="text-3xl font-bold text-white">${totalEstimated.toFixed(2)}</span>
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">{checkedCount} of {groceryItems.length} checked</p>
             </div>
@@ -225,10 +225,10 @@ export function ListPage() {
                       </div>
                       <div className="text-right">
                         <div className={cn("font-bold text-sm", store.save ? "text-primary" : "text-muted-foreground")}>
-                          ₪{(totalEstimated * store.mult).toFixed(2)}
+                          ${(totalEstimated * store.mult).toFixed(2)}
                         </div>
                         {store.save && (
-                          <div className="text-[10px] text-primary">Save ₪{(totalEstimated * (1 - store.mult)).toFixed(2)}</div>
+                          <div className="text-[10px] text-primary">Save ${(totalEstimated * (1 - store.mult)).toFixed(2)}</div>
                         )}
                       </div>
                     </div>

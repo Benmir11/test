@@ -102,7 +102,7 @@ export function StoragePage() {
             </div>
             <div className="flex-1 bg-card rounded-xl p-2.5 border border-white/5 text-center">
               <div className="text-[10px] text-muted-foreground mb-0.5">Value</div>
-              <div className="text-lg font-bold text-primary">₪{totalValue.toFixed(0)}</div>
+              <div className="text-lg font-bold text-primary">${totalValue.toFixed(0)}</div>
             </div>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function StoragePage() {
             className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white">📋 המוצרים בתוקף</span>
+              <span className="text-sm font-bold text-white">📋 Valid Items</span>
               <span className="text-[11px] bg-primary/20 text-primary px-2 py-0.5 rounded-full font-bold">{items.length}</span>
             </div>
             {listOpen
