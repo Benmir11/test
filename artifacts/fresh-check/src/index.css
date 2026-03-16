@@ -69,9 +69,24 @@
     @apply border-border;
   }
   
+  html, body {
+    @apply bg-background text-foreground antialiased font-sans;
+    min-height: 100dvh;
+    width: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
   body {
-    @apply bg-black text-foreground antialiased font-sans flex justify-center items-start min-h-screen w-full;
-    /* The body is black, the app container will be the dark teal background */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100dvh;
   }
 
   h1, h2, h3, h4, h5, h6 {
