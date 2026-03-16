@@ -56,25 +56,21 @@ export function ListPage() {
       style={{ aspectRatio: "1" }}
     >
       {item.checked && (
-        <div className="absolute top-1 right-1">
-          <svg className="w-3 h-3 text-primary" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+        <div className="absolute inset-0 bg-primary/10 flex items-center justify-center rounded-xl pointer-events-none">
+          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
           </svg>
         </div>
       )}
-      <span className="text-lg leading-none">{item.emoji || "🛒"}</span>
       <span
         className={cn(
-          "text-[10px] font-medium leading-tight text-center line-clamp-2 w-full",
+          "font-medium leading-tight text-center line-clamp-3 w-full px-0.5",
           item.checked ? "line-through text-[#b0a888]" : "text-[#2a3a2a]"
         )}
-        style={{ fontFamily: "'Caveat', cursive", fontSize: "11px" }}
+        style={{ fontFamily: "'Caveat', cursive", fontSize: "13px" }}
       >
         {item.name}
       </span>
-      {item.estimatedPrice != null && (
-        <span className="text-[9px] text-[#8a7a55]">${item.estimatedPrice}</span>
-      )}
     </div>
   );
 
