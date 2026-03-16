@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: 'DM Sans', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+
+  --color-background: hsl(168 42% 9%);
+  --color-foreground: hsl(0 0% 100%);
+  --color-card: hsl(160 35% 11%);
+  --color-card-foreground: hsl(0 0% 100%);
+  --color-popover: hsl(160 35% 11%);
+  --color-popover-foreground: hsl(0 0% 100%);
+  
+  --color-primary: hsl(160 60% 44%);
+  --color-primary-foreground: hsl(168 42% 9%);
+  
+  --color-secondary: hsl(160 30% 18%);
+  --color-secondary-foreground: hsl(0 0% 100%);
+  
+  --color-muted: hsl(160 20% 16%);
+  --color-muted-foreground: hsl(160 10% 65%);
+  
+  --color-accent: hsl(160 60% 44%);
+  --color-accent-foreground: hsl(168 42% 9%);
+  
+  --color-destructive: hsl(0 84% 60%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  
+  --color-warning: hsl(35 90% 55%);
+  --color-warning-foreground: hsl(168 42% 9%);
+
+  --color-border: hsl(160 30% 18%);
+  --color-input: hsl(160 30% 18%);
+  --color-ring: hsl(160 60% 44%);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+}
+
+:root {
+  --background: 168 42% 9%;
+  --foreground: 0 0% 100%;
+  --card: 160 35% 11%;
+  --card-foreground: 0 0% 100%;
+  --popover: 160 35% 11%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 160 60% 44%;
+  --primary-foreground: 168 42% 9%;
+  --secondary: 160 30% 18%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 160 20% 16%;
+  --muted-foreground: 160 10% 65%;
+  --accent: 160 60% 44%;
+  --accent-foreground: 168 42% 9%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 160 30% 18%;
+  --input: 160 30% 18%;
+  --ring: 160 60% 44%;
+  --radius: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-black text-foreground antialiased font-sans flex justify-center items-start min-h-screen w-full;
+    /* The body is black, the app container will be the dark teal background */
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 10px hsla(160, 60%, 44%, 0.5);
+  }
+  
+  .box-glow {
+    box-shadow: 0 0 20px hsla(160, 60%, 44%, 0.15);
+  }
+  
+  .glass-panel {
+    @apply bg-card/80 backdrop-blur-md border border-white/5 shadow-xl;
+  }
+  
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

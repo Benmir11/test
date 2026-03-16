@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For smooth page transitions, sidebar slide-in, and bottom nav animations"
+  "clsx": "For conditional class name merging"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "date-fns": "For formatting dates in history and receipts"
+  "zustand": "For simple local state management without API dependencies"
+
+images:
+  - path: "artifacts/fresh-check/public/images/fridge-bg.png"
+    description: "Inside of a modern clean dark refrigerator, empty glass shelves, very subtle cool blueish lighting, dark minimalist abstract background"
+    aspect_ratio: "9:16"
+  - path: "artifacts/fresh-check/public/images/pantry-bg.png"
+    description: "Empty dark wooden pantry shelves, very subtle warm lighting, clean and organized, dark minimalist abstract background"
+    aspect_ratio: "9:16"
+
+notes:
+  - App is entirely local-first using Zustand for state to satisfy the requirement "ALL data should work with local state (useState/useLocalStorage). The app should work without any API calls"
+  - Using generated OpenAPI types for type safety
+  - Using framer-motion for premium mobile-app feel

@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Fresh Check API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: grocery
+    description: Grocery list operations
+  - name: storage
+    description: Storage (fridge/pantry) operations
+  - name: receipts
+    description: Receipt operations
+  - name: history
+    description: Purchase history operations
+  - name: chat
+    description: Chatbot operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,255 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /grocery:
+    get:
+      operationId: getGroceryItems
+      tags: [grocery]
+      summary: Get all grocery items
+      responses:
+        "200":
+          description: List of grocery items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroceryItem"
+    post:
+      operationId: createGroceryItem
+      tags: [grocery]
+      summary: Create a grocery item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGroceryItem"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroceryItem"
+
+  /grocery/{id}:
+    put:
+      operationId: updateGroceryItem
+      tags: [grocery]
+      summary: Update a grocery item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGroceryItem"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroceryItem"
+    delete:
+      operationId: deleteGroceryItem
+      tags: [grocery]
+      summary: Delete a grocery item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /storage:
+    get:
+      operationId: getStorageItems
+      tags: [storage]
+      summary: Get all storage items
+      parameters:
+        - name: location
+          in: query
+          schema:
+            type: string
+            enum: [fridge, pantry]
+      responses:
+        "200":
+          description: List of storage items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StorageItem"
+    post:
+      operationId: createStorageItem
+      tags: [storage]
+      summary: Create a storage item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStorageItem"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorageItem"
+
+  /storage/{id}:
+    put:
+      operationId: updateStorageItem
+      tags: [storage]
+      summary: Update a storage item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStorageItem"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorageItem"
+    delete:
+      operationId: deleteStorageItem
+      tags: [storage]
+      summary: Delete a storage item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /receipts:
+    get:
+      operationId: getReceipts
+      tags: [receipts]
+      summary: Get all receipts
+      responses:
+        "200":
+          description: List of receipts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Receipt"
+    post:
+      operationId: createReceipt
+      tags: [receipts]
+      summary: Create a receipt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReceipt"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+
+  /receipts/{id}:
+    get:
+      operationId: getReceipt
+      tags: [receipts]
+      summary: Get receipt details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Receipt details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+    delete:
+      operationId: deleteReceipt
+      tags: [receipts]
+      summary: Delete a receipt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /history:
+    get:
+      operationId: getPurchaseHistory
+      tags: [history]
+      summary: Get purchase history
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: ["1M", "3M", "6M"]
+      responses:
+        "200":
+          description: Purchase history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseHistory"
+
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a chat message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessage"
+      responses:
+        "200":
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +291,220 @@ components:
       required:
         - status
 
+    GroceryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        checked:
+          type: boolean
+        estimatedPrice:
+          type: number
+        emoji:
+          type: string
+      required:
+        - id
+        - name
+        - checked
+
+    CreateGroceryItem:
+      type: object
+      properties:
+        name:
+          type: string
+        estimatedPrice:
+          type: number
+        emoji:
+          type: string
+      required:
+        - name
+
+    UpdateGroceryItem:
+      type: object
+      properties:
+        name:
+          type: string
+        checked:
+          type: boolean
+        estimatedPrice:
+          type: number
+
+    StorageItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+          enum: [fridge, pantry]
+        shelf:
+          type: string
+          enum: [top, middle, bottom]
+        expiryDate:
+          type: string
+        daysLeft:
+          type: integer
+        quantity:
+          type: integer
+        emoji:
+          type: string
+        estimatedPrice:
+          type: number
+      required:
+        - id
+        - name
+        - location
+        - shelf
+        - expiryDate
+        - daysLeft
+
+    CreateStorageItem:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+          enum: [fridge, pantry]
+        shelf:
+          type: string
+          enum: [top, middle, bottom]
+        expiryDate:
+          type: string
+        quantity:
+          type: integer
+        emoji:
+          type: string
+        estimatedPrice:
+          type: number
+      required:
+        - name
+        - location
+        - shelf
+        - expiryDate
+
+    UpdateStorageItem:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+        shelf:
+          type: string
+        expiryDate:
+          type: string
+        quantity:
+          type: integer
+        emoji:
+          type: string
+
+    Receipt:
+      type: object
+      properties:
+        id:
+          type: integer
+        receiptNumber:
+          type: string
+        storeName:
+          type: string
+        totalPrice:
+          type: number
+        date:
+          type: string
+        time:
+          type: string
+        itemCount:
+          type: integer
+      required:
+        - id
+        - receiptNumber
+        - storeName
+        - totalPrice
+        - date
+
+    CreateReceipt:
+      type: object
+      properties:
+        storeName:
+          type: string
+        totalPrice:
+          type: number
+        date:
+          type: string
+        time:
+          type: string
+        itemCount:
+          type: integer
+      required:
+        - storeName
+        - totalPrice
+        - date
+
+    PurchaseHistory:
+      type: object
+      properties:
+        totalSpent:
+          type: number
+        purchaseCount:
+          type: integer
+        storeCount:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryEntry"
+      required:
+        - totalSpent
+        - purchaseCount
+        - storeCount
+        - entries
+
+    HistoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        storeName:
+          type: string
+        receiptNumber:
+          type: string
+        date:
+          type: string
+        time:
+          type: string
+        amount:
+          type: number
+        itemCount:
+          type: integer
+      required:
+        - id
+        - storeName
+        - receiptNumber
+        - date
+        - amount
+        - itemCount
+
+    ChatMessage:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+      required:
+        - reply
