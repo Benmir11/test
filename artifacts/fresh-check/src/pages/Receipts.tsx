@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
-import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { Camera, Search, SlidersHorizontal, ChevronRight, Image } from "lucide-react";
@@ -129,7 +128,6 @@ export function ReceiptsPage() {
         </div>
 
       </main>
-      <BottomNav />
     </MobileContainer>
   );
 }

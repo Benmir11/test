@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
-import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { Box, Plus, ChevronDown, ChevronUp, Trash2, RefreshCw } from "lucide-react";
@@ -220,7 +219,6 @@ export function StoragePage() {
         </button>
       </main>
 
-      <BottomNav />
     </MobileContainer>
   );
 }

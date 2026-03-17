@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { MobileContainer } from "@/components/layout/MobileContainer";
-import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { useLocation } from "wouter";
@@ -321,7 +320,6 @@ export function ProfilePage() {
         </div>
 
       </main>
-      <BottomNav />
     </MobileContainer>
   );
 }

@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
-import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { Camera, Check, Image, Mic, Receipt, ScanLine, Send } from "lucide-react";
@@ -443,7 +442,6 @@ export function ChatPage() {
           )}
         </AnimatePresence>
       </main>
-      <BottomNav />
     </MobileContainer>
   );
 }

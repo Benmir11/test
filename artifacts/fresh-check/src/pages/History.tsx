@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { MobileContainer } from "@/components/layout/MobileContainer";
-import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { cn } from "@/lib/utils";
@@ -463,7 +462,6 @@ export function HistoryPage() {
         </div>
 
       </main>
-      <BottomNav />
     </MobileContainer>
   );
 }
