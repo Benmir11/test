@@ -23,7 +23,7 @@ export function Sidebar() {
     { icon: Globe, label: "Language", path: "#", color: "text-green-400" },
     { icon: Shield, label: "Privacy Policy", path: "/privacy", color: "text-teal-400" },
     { icon: HelpCircle, label: "Help & Support", path: "#", color: "text-pink-400" },
-    { icon: User, label: "My Profile", path: "#", color: "text-white" },
+    { icon: User, label: "My Profile", path: "/profile", color: "text-white" },
   ];
 
   return (
