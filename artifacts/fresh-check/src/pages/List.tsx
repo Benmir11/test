@@ -252,8 +252,8 @@ export function ListPage() {
               )}
             </AnimatePresence>
 
-            {/* 3-column item rows */}
-            <div className="relative z-10">
+            {/* 3-column item rows — min-height shows ~6 rows (18 slots) */}
+            <div className="relative z-10" style={{ minHeight: 174 }}>
               {groceryItems.length === 0 && (
                 <p className="text-center py-8 text-white/25" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}>
                   List is empty, add some items 🛒
@@ -309,31 +309,31 @@ export function ListPage() {
             </div>
           </div>
 
-          {/* Buttons outside the card, matching reference image */}
-          <div className="flex gap-3 mt-3">
+          {/* Buttons outside the card */}
+          <div className="flex gap-2 mt-2">
             <button
               onClick={clearCheckedGrocery}
               disabled={checkedCount === 0}
               className={cn(
-                "flex-1 py-3.5 rounded-2xl font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 border",
+                "flex-1 py-2 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all active:scale-95 border",
                 checkedCount > 0
                   ? "bg-[#1a2a24] border-white/10 text-white/80 hover:bg-white/10"
                   : "bg-[#131e1a] border-white/5 text-white/25 cursor-not-allowed"
               )}
-              style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
+              style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
             >
-              <Trash2 className="w-4 h-4" /> Clear All
+              <Trash2 className="w-3.5 h-3.5" /> Clear All
             </button>
             <button
               onClick={markAllGrocery}
               disabled={groceryItems.length === 0}
               className={cn(
-                "flex-1 py-3.5 rounded-2xl font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 border",
+                "flex-1 py-2 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all active:scale-95 border",
                 groceryItems.length > 0
                   ? "bg-[#1a2a24] border-white/10 text-white/80 hover:bg-white/10"
                   : "bg-[#131e1a] border-white/5 text-white/25 cursor-not-allowed"
               )}
-              style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
+              style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
             >
               ✓ Mark All
             </button>
