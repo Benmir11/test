@@ -3,12 +3,31 @@ import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { ChevronDown, Lightbulb, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Lightbulb, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 const COLS = 3;
 const COMPACT_MAX = COLS * 14; // 42 items max in compact view
+
+// Medium-frequency items people tend to forget
+const SUGGESTIONS = [
+  { id: 1,  emoji: "🧻", name: "Toilet Paper",       price: 7.50 },
+  { id: 2,  emoji: "🧴", name: "Shampoo",            price: 6.90 },
+  { id: 3,  emoji: "☕", name: "Coffee",             price: 9.99 },
+  { id: 4,  emoji: "🫧", name: "Dish Soap",          price: 3.20 },
+  { id: 5,  emoji: "🍊", name: "Orange Juice",       price: 4.50 },
+  { id: 6,  emoji: "🧄", name: "Garlic",             price: 1.20 },
+  { id: 7,  emoji: "🧺", name: "Laundry Detergent",  price: 11.99 },
+  { id: 8,  emoji: "🥛", name: "Yogurt",             price: 3.80 },
+  { id: 9,  emoji: "🧅", name: "Onion",              price: 1.50 },
+  { id: 10, emoji: "🌿", name: "Parsley",            price: 1.00 },
+  { id: 11, emoji: "🥫", name: "Tomato Paste",       price: 2.20 },
+  { id: 12, emoji: "🍋", name: "Lemon",              price: 0.90 },
+  { id: 13, emoji: "🧂", name: "Salt",               price: 1.10 },
+  { id: 14, emoji: "🫙", name: "Olive Oil",          price: 8.50 },
+  { id: 15, emoji: "🍫", name: "Dark Chocolate",     price: 3.50 },
+];
 
 export function ListPage() {
   const { groceryItems, toggleGroceryItem, clearCheckedGrocery, markAllGrocery, addGroceryItem } = useLocalStore();
@@ -16,6 +35,8 @@ export function ListPage() {
   const [showComparison, setShowComparison] = useState(false);
   const [showAddInput, setShowAddInput] = useState(false);
   const [newItemName, setNewItemName] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [addedIds, setAddedIds] = useState<Set<number>>(new Set());
 
   const totalEstimated = groceryItems.reduce((acc, i) => acc + (i.estimatedPrice || 0), 0);
   const checkedCount = groceryItems.filter(i => i.checked).length;
@@ -393,6 +414,81 @@ export function ListPage() {
           </svg>
           Share with partner
         </button>
+
+        {/* ── Product Suggestions ── */}
+        <div className="mt-4 mb-2">
+          {/* Collapsed banner */}
+          <button
+            onClick={() => setShowSuggestions(v => !v)}
+            className={cn(
+              "w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border transition-all active:scale-[0.98]",
+              showSuggestions
+                ? "bg-[#142b22] border-primary/30 rounded-b-none"
+                : "bg-[#111e18] border-white/10 hover:border-primary/25"
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-primary" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-bold text-white leading-tight">Product Suggestions</p>
+                <p className="text-[10px] text-white/40 mt-0.5">Items you might have forgotten</p>
+              </div>
+            </div>
+            {showSuggestions
+              ? <ChevronUp className="w-4 h-4 text-primary flex-shrink-0" />
+              : <ChevronDown className="w-4 h-4 text-white/30 flex-shrink-0" />
+            }
+          </button>
+
+          {/* Expanded list */}
+          <AnimatePresence>
+            {showSuggestions && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeInOut" }}
+                className="overflow-hidden bg-[#0e1d17] border border-t-0 border-primary/20 rounded-b-2xl"
+              >
+                <div className="divide-y divide-white/[0.05]">
+                  {SUGGESTIONS.map(s => {
+                    const alreadyAdded = addedIds.has(s.id);
+                    return (
+                      <div key={s.id} className="flex items-center gap-3 px-4 py-2.5">
+                        <span className="text-xl flex-shrink-0">{s.emoji}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-white truncate">{s.name}</p>
+                          <p className="text-[10px] text-white/35">~${s.price.toFixed(2)}</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            if (alreadyAdded) return;
+                            addGroceryItem({ name: s.name, checked: false, estimatedPrice: s.price, emoji: s.emoji });
+                            setAddedIds(prev => new Set([...prev, s.id]));
+                          }}
+                          className={cn(
+                            "flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all active:scale-95 border",
+                            alreadyAdded
+                              ? "bg-primary/15 border-primary/30 text-primary cursor-default"
+                              : "bg-white/8 border-white/12 text-white/70 hover:bg-primary/15 hover:border-primary/30 hover:text-primary"
+                          )}
+                        >
+                          {alreadyAdded ? (
+                            <><span className="text-[10px]">✓</span> Added</>
+                          ) : (
+                            <><Plus className="w-3 h-3" /> Add</>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
       </main>
     </MobileContainer>
