@@ -12,12 +12,12 @@ export function Sidebar() {
 
   const handleNav = (path: string) => {
     setSidebarOpen(false);
-    setLocation(path);
+    if (path && path !== "#") setLocation(path);
   };
 
   const menuItems = [
     { icon: ChefHat, label: "Foody", path: "/foody", badge: "NEW", color: "text-orange-400" },
-    { icon: BarChart3, label: "Annual Report", path: "#", color: "text-blue-400" },
+    { icon: BarChart3, label: "Annual Report", path: "/history", color: "text-blue-400" },
     { icon: Star, label: "Subscription", path: "/subscription", color: "text-yellow-400" },
     { icon: Bell, label: "Notifications", path: "#", color: "text-purple-400" },
     { icon: Globe, label: "Language", path: "#", color: "text-green-400" },
