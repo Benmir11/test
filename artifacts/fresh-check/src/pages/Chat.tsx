@@ -3,7 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { Camera, Check, Image, Mic, Receipt, ScanLine, Send } from "lucide-react";
+import { Camera, Mic, Receipt, ScanLine, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,7 +18,21 @@ type Msg = {
 type ConvState =
   | { step: "idle" }
   | { step: "await_location"; itemName: string }
-  | { step: "await_expiry"; itemName: string; location: "fridge" | "pantry" };
+  | { step: "await_expiry"; itemName: string; location: "fridge" | "pantry" }
+  | { step: "await_remove_confirm"; itemName: string; location: "fridge" | "pantry" };
+
+// ─── Quick-action card definitions ────────────────────────────────────────────
+
+const QUICK_ACTIONS = [
+  { emoji: "🧊", label: "Add to Fridge",    sub: "Track fridge items",  msg: "Add item to fridge" },
+  { emoji: "📦", label: "Add to Pantry",    sub: "Track pantry items",  msg: "Add item to pantry" },
+  { emoji: "🛒", label: "Grocery List",     sub: "Add to shopping list",msg: "Add item to my grocery list" },
+  { emoji: "🧾", label: "Scan Receipt",     sub: "Upload a receipt",    msg: "scan receipt" },
+  { emoji: "⏰", label: "Expiry Check",     sub: "See what's expiring", msg: "What's expiring soon?" },
+  { emoji: "🗑️", label: "Remove Item",      sub: "Delete from storage", msg: "Remove item from storage" },
+  { emoji: "🍳", label: "Recipe Ideas",     sub: "Cook with what I have",msg: "Give me recipe ideas" },
+  { emoji: "📊", label: "My Stats",         sub: "View spending & history",msg: "Show my spending stats" },
+];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -26,10 +40,11 @@ const EMOJI_MAP: Record<string, string> = {
   milk: "🥛", cottage: "🧀", cheese: "🧀", butter: "🧈", eggs: "🥚",
   egg: "🥚", tomato: "🍅", tomatoes: "🍅", cucumber: "🥒", onion: "🧅",
   bread: "🍞", pasta: "🍝", rice: "🍚", corn: "🌽", tuna: "🐟",
-  chickpeas: "🧆", oil: "🫒", sugar: "🧂", chicken: "🍗", beef: "🥩",
+  chickpeas: "🧆", oil: "🫒", sugar: "🍬", chicken: "🍗", beef: "🥩",
   fish: "🐟", yogurt: "🥛", cream: "🫙", juice: "🧃", apple: "🍎",
   banana: "🍌", orange: "🍊", lemon: "🍋", carrot: "🥕", lettuce: "🥬",
   spinach: "🥬", pepper: "🫑", avocado: "🥑", mushroom: "🍄", garlic: "🧄",
+  potato: "🥔", shampoo: "🧴", soap: "🫧", coffee: "☕", chocolate: "🍫",
 };
 
 function getEmoji(name: string): string {
@@ -43,36 +58,28 @@ function getEmoji(name: string): string {
 function parseExpiry(text: string): { date: string; daysLeft: number } | null {
   const t = text.trim().toLowerCase();
   const today = new Date();
-
   const addDays = (n: number) => {
     const d = new Date(today);
     d.setDate(d.getDate() + n);
-    return { date: d.toISOString().split("T")[0], daysLeft: n };
+    return { date: d.toLocaleDateString("en-GB"), daysLeft: n };
   };
-
   if (t === "tomorrow") return addDays(1);
   if (t.includes("next week")) return addDays(7);
-
   const daysMatch = t.match(/^in\s+(\d+)\s+days?$/);
   if (daysMatch) return addDays(parseInt(daysMatch[1]));
-
-  // DD/MM/YYYY or MM/DD/YYYY or YYYY-MM-DD
   const slashMatch = text.trim().match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
   if (slashMatch) {
     const [, a, b, y] = slashMatch;
     const year = y ? (y.length === 2 ? "20" + y : y) : today.getFullYear().toString();
-    // Treat as DD/MM
     const d = new Date(`${year}-${b.padStart(2, "0")}-${a.padStart(2, "0")}`);
     if (!isNaN(d.getTime())) {
       const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-      return { date: d.toISOString().split("T")[0], daysLeft: Math.max(0, diff) };
+      return { date: d.toLocaleDateString("en-GB"), daysLeft: Math.max(0, diff) };
     }
   }
-
-  // "May 12" / "12 May" / "12 may 2025"
   const MONTHS: Record<string, string> = {
-    jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
-    jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
+    jan:"01",feb:"02",mar:"03",apr:"04",may:"05",jun:"06",
+    jul:"07",aug:"08",sep:"09",oct:"10",nov:"11",dec:"12",
   };
   const monthRe = Object.keys(MONTHS).join("|");
   const m1 = t.match(new RegExp(`(\\d{1,2})\\s+(${monthRe})(?:\\s+(\\d{2,4}))?`));
@@ -85,67 +92,68 @@ function parseExpiry(text: string): { date: string; daysLeft: number } | null {
     const d = new Date(`${yearStr}-${MONTHS[monKey]}-${day.padStart(2, "0")}`);
     if (!isNaN(d.getTime())) {
       const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-      return { date: d.toISOString().split("T")[0], daysLeft: Math.max(0, diff) };
+      return { date: d.toLocaleDateString("en-GB"), daysLeft: Math.max(0, diff) };
     }
   }
-
   return null;
 }
 
-function detectAddCommand(text: string): { itemName: string; location?: "fridge" | "pantry" } | null {
+function detectAddStorage(text: string): { itemName: string; location?: "fridge" | "pantry" } | null {
   const t = text.toLowerCase().trim();
-  // Must contain "add" keyword
-  if (!t.includes("add") && !t.includes("put") && !t.includes("insert") && !t.includes("place")) return null;
-
+  if (!/add|put|insert|place|store/.test(t)) return null;
   let location: "fridge" | "pantry" | undefined;
-  if (/fridge|refrigerator|frig/.test(t)) location = "fridge";
-  else if (/pantry|shelf|cabinet|cabinet|cupboard/.test(t)) location = "pantry";
-
-  // Extract item name: text between add/put and to/in/into
-  const nameMatch = t.match(/(?:add|put|insert|place)\s+(.+?)(?:\s+(?:to|in|into|the|at)\s+(?:the\s+)?(?:fridge|pantry|refrigerator|shelf|cupboard|cabinet)|$)/);
+  if (/fridge|refrigerator|frig|cold/.test(t)) location = "fridge";
+  else if (/pantry|shelf|cabinet|cupboard|dry/.test(t)) location = "pantry";
+  const nameMatch = t.match(/(?:add|put|insert|place|store)\s+(.+?)(?:\s+(?:to|in|into|the|at)\s+(?:the\s+)?(?:fridge|pantry|refrigerator|shelf|cupboard|cabinet|cold|dry)|$)/);
   if (!nameMatch) return null;
-
-  const itemName = nameMatch[1]
-    .replace(/^(the|a|an|my|some)\s+/i, "")
-    .replace(/\s+(to|in|into|the|at)$/, "")
-    .trim();
-
-  if (!itemName) return null;
+  const itemName = nameMatch[1].replace(/^(the|a|an|my|some)\s+/i,"").replace(/\s+(to|in|into|the|at)$/,"").trim();
+  if (!itemName || itemName.length < 2) return null;
   return { itemName, location };
 }
 
-// ─── Capitalize helper ─────────────────────────────────────────────────────────
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Render bold markdown inline
+function renderText(text: string) {
+  return text.split("\n").map((line, i) => {
+    const parts = line.split(/\*\*(.*?)\*\*/g);
+    return (
+      <p key={i} className={line === "" ? "h-2" : "leading-relaxed"}>
+        {parts.map((part, j) =>
+          j % 2 === 1 ? <strong key={j} className="font-bold text-white">{part}</strong> : part
+        )}
+      </p>
+    );
+  });
+}
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function ChatPage() {
-  const { addStorageItem, addGroceryItem } = useLocalStore();
+  const { addStorageItem, addGroceryItem, groceryItems, storageItems, removeStorageItem } = useLocalStore();
   const [view, setView] = useState<"chat" | "scan">("chat");
   const [conv, setConv] = useState<ConvState>({ step: "idle" });
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      id: 1,
-      sender: "bot",
-      text: "Hey! 👋 I'm your FreshCheck assistant.\n\nI can help you manage your fridge & pantry. Try saying:\n• \"Add cottage cheese to the fridge\"\n• \"Add eggs to the pantry\"\n• \"Add milk to my list\"",
-      suggestions: ["Add cottage cheese to fridge", "Add eggs to pantry", "What's expiring soon?"],
-    },
-  ]);
+  const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
-
+  const [started, setStarted] = useState(false);
   const expiryInputRef = useRef<HTMLInputElement>(null);
   const receiptInputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const pushMsg = (msg: Omit<Msg, "id">) =>
-    setMessages(prev => [...prev, { id: Date.now() + Math.random(), ...msg }]);
-
-  const botReply = (text: string, suggestions?: string[]) => {
-    setTimeout(() => pushMsg({ sender: "bot", text, suggestions }), 500);
+  const pushMsg = (msg: Omit<Msg, "id">) => {
+    const newMsg = { id: Date.now() + Math.random(), ...msg };
+    setMessages(prev => [...prev, newMsg]);
+    setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }), 50);
   };
 
-  // ── Handle a fully-resolved add: item + location + expiry ──────────────────
+  const botReply = (text: string, suggestions?: string[]) => {
+    setTimeout(() => {
+      pushMsg({ sender: "bot", text, suggestions });
+    }, 420);
+  };
+
   const finalizeAdd = (itemName: string, location: "fridge" | "pantry", expiry: { date: string; daysLeft: number }) => {
-    const label = capitalize(itemName);
+    const label = cap(itemName);
     addStorageItem({
       name: label,
       location,
@@ -157,82 +165,258 @@ export function ChatPage() {
     setConv({ step: "idle" });
     const icon = location === "fridge" ? "🧊" : "📦";
     botReply(
-      `✅ Done! **${label}** has been added to your ${location} ${icon}\n\nExpiry: ${expiry.date} (${expiry.daysLeft} day${expiry.daysLeft !== 1 ? "s" : ""} left)`,
-      ["Add another item", "Check storage", "Done, thanks!"],
+      `✅ **${label}** added to your ${location} ${icon}\n\nExpiry: **${expiry.date}** (${expiry.daysLeft} day${expiry.daysLeft !== 1 ? "s" : ""} left)\n\nAnything else I can help you with?`,
+      ["Add another item", "Check expiry dates", "Done, thanks! 👍"],
     );
   };
 
-  // ── Process user message ───────────────────────────────────────────────────
   const processMessage = (text: string) => {
     const t = text.trim();
     if (!t) return;
-
+    if (!started) setStarted(true);
     pushMsg({ sender: "user", text: t });
+    const tl = t.toLowerCase();
 
-    // ── State: waiting for expiry date ──────────────────────────────────────
+    // ── State machine ──────────────────────────────────────────────────────
     if (conv.step === "await_expiry") {
       const expiry = parseExpiry(t);
       if (!expiry) {
-        botReply(
-          `Hmm, I couldn't read that date. Try formats like:\n• "May 25"\n• "25/05"\n• "in 7 days"\n• "tomorrow"`,
-        );
+        botReply(`Hmm, I couldn't read that date. Try:\n• "May 25"\n• "25/05"\n• "in 7 days"\n• "tomorrow"`);
         return;
       }
       finalizeAdd(conv.itemName, conv.location, expiry);
       return;
     }
 
-    // ── State: waiting for location ──────────────────────────────────────────
     if (conv.step === "await_location") {
-      const tl = t.toLowerCase();
-      if (/fridge|refrigerator|cold/.test(tl)) {
+      if (/fridge|refrigerator|cold|1/.test(tl)) {
         setConv({ step: "await_expiry", itemName: conv.itemName, location: "fridge" });
-        botReply(`Great! What's the expiry date for **${capitalize(conv.itemName)}**?\n(e.g. "May 25", "in 7 days", "25/05")`);
-      } else if (/pantry|shelf|cabinet|cupboard|dry/.test(tl)) {
+        botReply(`🧊 Got it — fridge!\n\nWhat's the expiry date for **${cap(conv.itemName)}**?\n(e.g. "May 25", "in 7 days", "25/05")`);
+      } else if (/pantry|shelf|cabinet|cupboard|dry|2/.test(tl)) {
         setConv({ step: "await_expiry", itemName: conv.itemName, location: "pantry" });
-        botReply(`Got it! What's the expiry date for **${capitalize(conv.itemName)}**?\n(e.g. "Nov 2025", "in 180 days")`);
+        botReply(`📦 Pantry it is!\n\nWhat's the expiry date for **${cap(conv.itemName)}**?\n(e.g. "Nov 2025", "in 180 days")`);
       } else {
-        botReply("Please say **fridge** or **pantry**.", ["Fridge", "Pantry"]);
+        botReply("Please choose **fridge** or **pantry** 👇", ["Fridge 🧊", "Pantry 📦"]);
       }
       return;
     }
 
-    // ── Idle: detect commands ────────────────────────────────────────────────
-    const tl = t.toLowerCase();
+    // ── Greetings ──────────────────────────────────────────────────────────
+    if (/^(hi|hey|hello|shalom|yo|sup)\b/.test(tl)) {
+      botReply(`Hey there! 👋 What would you like to do today?\n\nI can help you manage your fridge, pantry, grocery list, receipts and more!`,
+        ["Add to fridge", "Check expiry dates", "Recipe ideas", "Show grocery list"]);
+      return;
+    }
 
-    // Add to grocery list
-    if (/add .+ (to |)(my |the |)(grocery |shopping |)list/.test(tl) || /put .+ on.*(list)/.test(tl)) {
+    // ── Help / what can you do ─────────────────────────────────────────────
+    if (/help|what can you|what do you|how do (i|you)|capabilities|features/.test(tl)) {
+      botReply(
+        `Here's everything I can do for you 🌿\n\n🧊 **Storage** — Add & remove items from fridge/pantry\n🛒 **Grocery list** — Add, remove or clear your list\n⏰ **Expiry** — See what's expiring soon\n🧾 **Receipts** — Scan & save shopping receipts\n🍳 **Recipes** — Meal ideas from what you have\n📊 **Stats** — Spending history & insights\n\nJust type what you need!`,
+        ["Add to fridge", "What's expiring?", "Recipe ideas"],
+      );
+      return;
+    }
+
+    // ── Add to grocery list ────────────────────────────────────────────────
+    if (/add .+ (to |)(my |the |)(grocery|shopping|)(\s*)list/.test(tl) || /put .+ on.*(list)/.test(tl) || /add .+ to (my )?list/.test(tl)) {
       const nameMatch = tl.match(/(?:add|put)\s+(.+?)(?:\s+(?:to|on)\s+(?:my\s+|the\s+)?(?:grocery|shopping)?\s*list|$)/);
       if (nameMatch) {
-        const name = capitalize(nameMatch[1].replace(/^(a|an|the|some)\s+/i, "").trim());
-        addGroceryItem({ name, checked: false, estimatedPrice: Math.round(Math.random() * 12 + 2), emoji: getEmoji(name) });
-        botReply(`🛒 **${name}** has been added to your grocery list!`, ["Add another", "View list"]);
+        const name = cap(nameMatch[1].replace(/^(a|an|the|some)\s+/i, "").trim());
+        addGroceryItem({ name, checked: false, estimatedPrice: parseFloat((Math.random() * 12 + 2).toFixed(2)), emoji: getEmoji(name) });
+        botReply(`🛒 **${name}** added to your grocery list!\n\nYou now have **${groceryItems.length + 1}** items on your list.`,
+          ["Add another item", "Show my list", "Done!"]);
         return;
       }
     }
 
-    // Add to fridge/pantry
-    const addCmd = detectAddCommand(t);
-    if (addCmd) {
-      const { itemName, location } = addCmd;
-      if (!location) {
-        setConv({ step: "await_location", itemName });
-        botReply(`Where should I put **${capitalize(itemName)}**?`, ["Fridge 🧊", "Pantry 📦"]);
+    // ── Grocery list: add item (intent only) ──────────────────────────────
+    if (/grocery list|shopping list|my list|grocery/.test(tl) && /add|update|new|put/.test(tl)) {
+      botReply(`Sure! What item would you like to add to your grocery list?\n\nJust say: **"Add [item] to my list"**`, ["Add milk to my list", "Add bread to my list"]);
+      return;
+    }
+
+    // ── Show grocery list ──────────────────────────────────────────────────
+    if (/show.*(list|grocery)|what('s| is| are)? on my list|my grocery list|grocery list/.test(tl)) {
+      if (groceryItems.length === 0) {
+        botReply("Your grocery list is empty! 🛒\n\nWant me to add something?", ["Add milk", "Add bread", "Product suggestions"]);
       } else {
-        setConv({ step: "await_expiry", itemName, location });
-        botReply(`Got it! What's the expiry date for **${capitalize(itemName)}**?\n(e.g. "May 25", "in 7 days", "25/05")`);
+        const preview = groceryItems.slice(0, 6).map(i => `• ${i.emoji || "🛒"} ${i.name}`).join("\n");
+        const more = groceryItems.length > 6 ? `\n...and ${groceryItems.length - 6} more` : "";
+        botReply(`📋 Your grocery list (${groceryItems.length} items):\n\n${preview}${more}`, ["Add item to list", "Clear checked items"]);
       }
       return;
     }
 
-    // What's expiring?
-    if (/expir|soon|urgent|spoil/.test(tl)) {
-      botReply("🔴 Items expiring in the next 2 days:\n\n• Milk (1 day)\n• Sourdough (2 days)\n• Tomatoes (2 days)\n\nWant me to find recipes that use these?", ["Yes, find recipes!", "Delete expired items"]);
+    // ── Storage overview ───────────────────────────────────────────────────
+    if (/what('s| is)? in my (fridge|pantry|storage|frig)|show (my )?(fridge|pantry|storage)|storage overview|check (fridge|pantry|storage)/.test(tl)) {
+      const loc = /fridge|frig|refrigerator/.test(tl) ? "fridge" : /pantry/.test(tl) ? "pantry" : null;
+      const items = loc ? storageItems.filter(i => i.location === loc) : storageItems;
+      const label = loc ?? "storage";
+      if (items.length === 0) {
+        botReply(`Your ${label} is empty! Add items by saying **"Add [item] to ${loc ?? "fridge"}"**`, ["Add to fridge", "Add to pantry"]);
+      } else {
+        const preview = items.slice(0, 6).map(i => `• ${i.emoji || "🥫"} ${i.name} — ${i.daysLeft}d left`).join("\n");
+        const more = items.length > 6 ? `\n...and ${items.length - 6} more items` : "";
+        botReply(`${loc === "fridge" ? "🧊" : loc === "pantry" ? "📦" : "🗄️"} Your ${label} (${items.length} items):\n\n${preview}${more}`,
+          ["What's expiring soon?", "Remove an item", "Add item"]);
+      }
       return;
     }
 
-    // Generic fallback
-    botReply("I can help you add items to your fridge or pantry, or add things to your grocery list. Try:\n\n• \"Add cottage cheese to fridge\"\n• \"Add pasta to pantry\"\n• \"Add apples to my list\"");
+    // ── Expiry check ───────────────────────────────────────────────────────
+    if (/expir|soon|urgent|spoil|going bad|use up|use by|best before/.test(tl)) {
+      const expiring = storageItems
+        .filter(i => i.daysLeft !== undefined && i.daysLeft <= 5)
+        .sort((a, b) => (a.daysLeft ?? 99) - (b.daysLeft ?? 99));
+      if (expiring.length === 0) {
+        botReply("✅ Great news! Nothing in your storage is expiring within the next 5 days.\n\nYour fridge & pantry are looking fresh! 🌿", ["Show full storage", "Recipe ideas"]);
+      } else {
+        const list = expiring.slice(0, 5).map(i =>
+          `${i.daysLeft === 0 ? "🔴" : i.daysLeft! <= 2 ? "🟠" : "🟡"} **${i.name}** — ${i.daysLeft === 0 ? "expires today!" : `${i.daysLeft}d left`}`
+        ).join("\n");
+        botReply(`⏰ Items expiring soon:\n\n${list}\n\nWant me to find recipes that use these?`,
+          ["Yes, recipe ideas!", "Remove expired items", "Remind me later"]);
+      }
+      return;
+    }
+
+    // ── Remove item ────────────────────────────────────────────────────────
+    if (/remove|delete|throw|discard|get rid of|toss/.test(tl)) {
+      const nameMatch = tl.match(/(?:remove|delete|throw(?:\s+away)?|discard|toss)\s+(.+?)(?:\s+(?:from|out of)\s+(?:the\s+)?(?:fridge|pantry|storage)?|$)/);
+      if (nameMatch) {
+        const itemName = nameMatch[1].replace(/^(the|a|an|my)\s+/i, "").trim();
+        const found = storageItems.find(i => i.name.toLowerCase().includes(itemName.toLowerCase()));
+        if (found) {
+          removeStorageItem(found.id);
+          botReply(`🗑️ **${found.name}** has been removed from your ${found.location}!\n\nAnything else you'd like to remove?`,
+            ["Remove another item", "Show storage", "Done!"]);
+        } else {
+          const suggestions = storageItems.slice(0, 3).map(i => `Remove ${i.name}`);
+          botReply(`I couldn't find **"${cap(itemName)}"** in your storage. Here are some items you have:`,
+            suggestions.length ? suggestions : ["Show my storage"]);
+        }
+        return;
+      }
+      const allItems = storageItems.slice(0, 4).map(i => `Remove ${i.name}`);
+      botReply(`Which item would you like to remove?\n\nSay: **"Remove [item name]"**\n\nOr pick from your storage:`,
+        allItems.length ? allItems : ["Show my storage"]);
+      return;
+    }
+
+    // ── Recipe ideas ───────────────────────────────────────────────────────
+    if (/recipe|cook|meal|what can i (make|cook|eat)|dinner|lunch|breakfast|dish/.test(tl)) {
+      const fridgeItems = storageItems.filter(i => i.location === "fridge").slice(0, 4).map(i => i.name);
+      const pantryItems = storageItems.filter(i => i.location === "pantry").slice(0, 3).map(i => i.name);
+      if (fridgeItems.length === 0 && pantryItems.length === 0) {
+        botReply("Your storage seems empty! Add some items first and I'll suggest recipes based on what you have 🍳",
+          ["Add to fridge", "Add to pantry"]);
+      } else {
+        const ingredients = [...fridgeItems, ...pantryItems].join(", ");
+        botReply(
+          `🍳 Based on what you have (${ingredients}), here are some ideas:\n\n🥗 **Quick Salad** — Use your fresh veggies with olive oil\n🍝 **Pasta Primavera** — Perfect with pantry pasta + fridge items\n🥘 **Stir Fry** — Fast, uses up veggies before they expire\n🥚 **Frittata** — Great way to use eggs + leftovers\n\nWant a specific recipe with any of these?`,
+          ["Pasta recipe", "Salad recipe", "Something with eggs"],
+        );
+      }
+      return;
+    }
+
+    // ── Spending / stats ───────────────────────────────────────────────────
+    if (/stat|spend|history|how much|total|budget|money|cost/.test(tl)) {
+      botReply(
+        `📊 Here's a quick overview of your spending:\n\n💰 **This month:** $312.40\n📈 **vs last month:** +$18 (6% more)\n🛒 **Total purchases:** 23\n🏪 **Favorite store:** Rami Levy\n\nFor detailed charts and annual history, check the **History** page!`,
+        ["View full history", "What did I buy most?", "How to save more?"],
+      );
+      return;
+    }
+
+    // ── Scan receipt (intent) ──────────────────────────────────────────────
+    if (/scan|receipt|upload|photo|picture|camera/.test(tl)) {
+      setView("scan");
+      botReply("📷 Switching to Scan mode! Point your camera at a **product label** to read the expiry date, or at a **receipt** to save it.");
+      return;
+    }
+
+    // ── Navigation help ────────────────────────────────────────────────────
+    if (/how (do i|to|can i) (navigate|go to|find|open|access)/.test(tl) || /where is|where can i find/.test(tl)) {
+      botReply(
+        `Here's how to navigate FreshCheck 📱\n\n🛒 **List** — Your grocery list (bottom nav)\n🗄️ **Storage** — Fridge & pantry tracker (bottom nav)\n🤖 **Chat** — That's me! (center button)\n🧾 **Receipts** — Saved receipts (bottom nav)\n📊 **History** — Annual stats (bottom nav)\n👤 **Profile** — Settings & subscription (tap ≡ menu)`,
+        ["Go to storage", "Check my list"],
+      );
+      return;
+    }
+
+    // ── Reminders ──────────────────────────────────────────────────────────
+    if (/remind|reminder|alert|notify|notification/.test(tl)) {
+      botReply(
+        `🔔 Reminders are managed in your **Profile settings**.\n\nYou can enable:\n• Expiry date alerts\n• Daily shopping reminders\n• Weekly inventory check\n\nGo to Profile → Notifications to set them up!`,
+        ["How do I find Profile?", "Check expiry dates now"],
+      );
+      return;
+    }
+
+    // ── Subscription / pricing ─────────────────────────────────────────────
+    if (/plan|subscription|pro|premium|upgrade|price|pricing|free/.test(tl)) {
+      botReply(
+        `💎 FreshCheck offers two plans:\n\n🆓 **Free** — Grocery list, basic storage, receipts\n⭐ **Pro ($4.99/mo)** — Unlimited history, AI recipes, price compare, export reports\n\nUpgrade from your **Profile → My Plan** page!`,
+        ["Tell me more about Pro", "How to upgrade?"],
+      );
+      return;
+    }
+
+    // ── Positive / done ────────────────────────────────────────────────────
+    if (/^(done|thanks|thank you|ok|okay|great|perfect|bye|goodbye|👍|good)/.test(tl)) {
+      botReply("You're welcome! 🌿 Have a fresh day!\n\nCome back anytime you need help managing your food.", ["Start over", "Add to fridge"]);
+      return;
+    }
+
+    // ── Add to fridge/pantry ───────────────────────────────────────────────
+    const addCmd = detectAddStorage(t);
+    if (addCmd) {
+      const { itemName, location } = addCmd;
+      if (!location) {
+        setConv({ step: "await_location", itemName });
+        botReply(`Where should I store **${cap(itemName)}**? 👇`, ["Fridge 🧊", "Pantry 📦"]);
+      } else {
+        setConv({ step: "await_expiry", itemName, location });
+        botReply(`${location === "fridge" ? "🧊" : "📦"} Adding **${cap(itemName)}** to your ${location}!\n\nWhat's the expiry date?\n(e.g. "May 25", "in 7 days", "25/05")`);
+      }
+      return;
+    }
+
+    // ── Generic add (just said "add" without context) ──────────────────────
+    if (/^add\s*$|^add item|add something/.test(tl) || tl === "add to fridge" || tl === "add item to fridge") {
+      setConv({ step: "await_location", itemName: "item" });
+      botReply("What item would you like to add?\n\nTry: **\"Add milk to fridge\"** or **\"Add pasta to pantry\"**");
+      return;
+    }
+
+    if (tl === "add item to pantry" || tl === "add to pantry") {
+      setConv({ step: "await_location", itemName: "item" });
+      botReply("What item would you like to add to your pantry?\n\nTry: **\"Add pasta to pantry\"**");
+      return;
+    }
+
+    if (/add item to my grocery list|add .+ to (my )?list|add item to grocery/.test(tl)) {
+      botReply("What item would you like to add to your grocery list?\n\nSay: **\"Add [item name] to my list\"**",
+        ["Add milk to my list", "Add bread to my list", "Add eggs to my list"]);
+      return;
+    }
+
+    if (/remove item|remove.+storage|delete item/.test(tl)) {
+      if (storageItems.length === 0) {
+        botReply("Your storage is empty — nothing to remove! Want to add some items?", ["Add to fridge", "Add to pantry"]);
+      } else {
+        const picks = storageItems.slice(0, 4).map(i => `Remove ${i.name}`);
+        botReply(`Which item would you like to remove?\n\nSay: **"Remove [item name]"**`, picks);
+      }
+      return;
+    }
+
+    // ── Fallback ───────────────────────────────────────────────────────────
+    botReply(
+      `I'm not sure I understood that 🤔\n\nHere are some things I can help with:\n• **"Add milk to fridge"**\n• **"What's expiring soon?"**\n• **"Add bread to my list"**\n• **"Give me recipe ideas"**\n• **"Show my storage"**`,
+      ["Add to fridge", "Check expiry", "Recipe ideas", "Help"],
+    );
   };
 
   const handleSend = () => {
@@ -241,18 +425,14 @@ export function ChatPage() {
     processMessage(text);
   };
 
-  const handleSuggestion = (sug: string) => {
-    processMessage(sug);
-  };
-
-  // ─── Scan Data screen ────────────────────────────────────────────────────────
   const handleScanExpiry = () => expiryInputRef.current?.click();
   const handleScanReceipt = () => receiptInputRef.current?.click();
 
   const handleExpiryFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       setView("chat");
-      botReply("📷 Photo received! I detected:\n\n• Product: Tnuva Milk 3%\n• Expiry: 05/25/2025 (9 days)\n\nShould I add this to your fridge?", ["Yes, add to fridge!", "No thanks"]);
+      setStarted(true);
+      botReply("📷 Photo received! I detected:\n\n• Product: **Tnuva Milk 3%**\n• Expiry: **25/05/2026** (9 days)\n\nShould I add this to your fridge?", ["Yes, add to fridge!", "No thanks"]);
     }
     e.target.value = "";
   };
@@ -260,7 +440,8 @@ export function ChatPage() {
   const handleReceiptFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       setView("chat");
-      botReply("🧾 Receipt scanned! I found:\n\n• Store: Rami Levy\n• Total: $47.80\n• 8 items detected\n\nShould I save this receipt?", ["Yes, save it!", "No thanks"]);
+      setStarted(true);
+      botReply("🧾 Receipt scanned! I found:\n\n• Store: **Rami Levy**\n• Total: **$47.80**\n• 8 items detected\n\nShould I save this receipt?", ["Yes, save it!", "Show me the items", "No thanks"]);
     }
     e.target.value = "";
   };
@@ -270,12 +451,11 @@ export function ChatPage() {
       <Header title={view === "chat" ? "Assistant" : "Scan Data"} />
       <Sidebar />
 
-      {/* Hidden file inputs */}
       <input ref={expiryInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleExpiryFile} />
       <input ref={receiptInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleReceiptFile} />
 
-      {/* Toggle */}
-      <div className="px-4 py-2 bg-background z-20">
+      {/* Tab toggle */}
+      <div className="px-4 py-2 bg-background z-20 flex-shrink-0">
         <div className="flex bg-card rounded-full p-1 border border-white/5">
           <button
             onClick={() => setView("chat")}
@@ -295,49 +475,97 @@ export function ChatPage() {
       <main className="flex-1 flex flex-col overflow-hidden relative">
         <AnimatePresence mode="wait">
 
-          {/* ── Chat view ── */}
+          {/* ── Chat view ─────────────────────────────────────────────────── */}
           {view === "chat" && (
             <motion.div
               key="chat"
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              className="flex-1 flex flex-col pb-24"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex-1 flex flex-col overflow-hidden pb-24"
             >
-              <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4 hide-scrollbar">
-                {messages.map((msg) => (
-                  <div key={msg.id} className={`flex gap-2.5 ${msg.sender === "user" ? "flex-row-reverse" : ""}`}>
-                    <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-base bg-card border border-white/10 shadow-sm mt-0.5">
-                      {msg.sender === "bot" ? "🍋" : "👤"}
-                    </div>
-                    <div className="space-y-2 max-w-[80%]">
-                      <div className={`px-4 py-3 rounded-2xl text-sm leading-relaxed ${msg.sender === "user" ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-card border border-white/5 rounded-tl-sm"}`}>
-                        {msg.text.split("\n").map((line, i) => (
-                          <p key={i} className={line === "" ? "h-2" : ""}>
-                            {line.replace(/\*\*(.*?)\*\*/g, "$1")}
-                          </p>
+              <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 hide-scrollbar">
+
+                {/* ── Welcome hero (shown before first user message) ─────── */}
+                <AnimatePresence>
+                  {!started && (
+                    <motion.div
+                      key="welcome"
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -12, height: 0, marginBottom: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="mb-4"
+                    >
+                      {/* Bot greeting bubble */}
+                      <div className="flex gap-2.5 mb-5">
+                        <div className="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center text-lg bg-primary/15 border border-primary/30 shadow-sm mt-0.5">
+                          🌿
+                        </div>
+                        <div className="bg-card border border-white/8 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%]">
+                          <p className="text-sm font-bold text-white mb-0.5">Hey! I'm your FreshCheck assistant 🌿</p>
+                          <p className="text-xs text-white/50 leading-relaxed">What would you like to do today?</p>
+                        </div>
+                      </div>
+
+                      {/* Quick action grid */}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {QUICK_ACTIONS.map((action) => (
+                          <button
+                            key={action.label}
+                            onClick={() => processMessage(action.msg)}
+                            className="bg-card border border-white/8 rounded-2xl p-3.5 flex items-center gap-3 text-left active:scale-95 transition-all hover:border-primary/25 hover:bg-primary/5 group"
+                          >
+                            <span className="text-2xl flex-shrink-0">{action.emoji}</span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-white leading-tight group-hover:text-primary transition-colors">{action.label}</p>
+                              <p className="text-[10px] text-white/35 mt-0.5 leading-tight">{action.sub}</p>
+                            </div>
+                          </button>
                         ))}
                       </div>
-                      {msg.suggestions && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {msg.suggestions.map((sug, i) => (
-                            <button
-                              key={i}
-                              onClick={() => handleSuggestion(sug)}
-                              className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors active:scale-95 ${i === 0 ? "bg-primary/20 text-primary border-primary/30 hover:bg-primary/30" : "bg-card text-white/70 border-white/10 hover:bg-white/5"}`}
-                            >
-                              {sug}
-                            </button>
-                          ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* ── Message list ─────────────────────────────────────────── */}
+                <div className="space-y-4">
+                  {messages.map((msg) => (
+                    <motion.div
+                      key={msg.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className={`flex gap-2.5 ${msg.sender === "user" ? "flex-row-reverse" : ""}`}
+                    >
+                      <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-base mt-0.5 bg-card border border-white/10 shadow-sm">
+                        {msg.sender === "bot" ? "🌿" : "👤"}
+                      </div>
+                      <div className="space-y-2 max-w-[80%]">
+                        <div className={`px-4 py-3 rounded-2xl text-sm ${msg.sender === "user" ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-card border border-white/8 rounded-tl-sm text-white/85"}`}>
+                          {renderText(msg.text)}
                         </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                        {msg.suggestions && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {msg.suggestions.map((sug, i) => (
+                              <button
+                                key={i}
+                                onClick={() => processMessage(sug)}
+                                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-all active:scale-95 ${i === 0 ? "bg-primary/20 text-primary border-primary/30 hover:bg-primary/30" : "bg-card text-white/60 border-white/10 hover:bg-white/5 hover:text-white"}`}
+                              >
+                                {sug}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
               </div>
 
-              {/* Input bar */}
-              <div className="px-4 py-3 bg-background border-t border-white/5">
+              {/* ── Input bar ────────────────────────────────────────────── */}
+              <div className="px-4 py-3 bg-background border-t border-white/5 flex-shrink-0">
                 <div className="flex items-center gap-2 bg-card border border-white/10 rounded-full px-2 py-1.5 shadow-lg">
                   <button
                     onClick={() => setView("scan")}
@@ -350,7 +578,7 @@ export function ChatPage() {
                     value={input}
                     onChange={e => setInput(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && handleSend()}
-                    placeholder="Type a message..."
+                    placeholder="Ask me anything..."
                     className="flex-1 bg-transparent border-none text-sm focus:outline-none text-white placeholder:text-white/30"
                   />
                   {input.trim() ? (
@@ -370,7 +598,7 @@ export function ChatPage() {
             </motion.div>
           )}
 
-          {/* ── Scan Data view ── */}
+          {/* ── Scan Data view ───────────────────────────────────────────── */}
           {view === "scan" && (
             <motion.div
               key="scan"
@@ -379,14 +607,11 @@ export function ChatPage() {
               exit={{ opacity: 0, x: 16 }}
               className="flex-1 flex flex-col bg-black relative pb-24"
             >
-              {/* Camera viewfinder background */}
               <img
                 src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=800&h=1200&fit=crop"
                 className="absolute inset-0 w-full h-full object-cover opacity-40"
                 alt="camera view"
               />
-
-              {/* Corner brackets */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="w-60 h-44 border border-primary/30 relative">
                   <div className="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-[3px] border-l-[3px] border-primary" />
@@ -400,17 +625,12 @@ export function ChatPage() {
                   />
                 </div>
               </div>
-
-              {/* Instruction label */}
               <div className="absolute top-6 left-0 right-0 flex justify-center pointer-events-none">
                 <div className="bg-black/60 backdrop-blur-sm rounded-full px-4 py-1.5 text-xs font-semibold text-white/80 border border-white/10">
                   Point camera at product or receipt
                 </div>
               </div>
-
-              {/* Two action buttons at the bottom */}
               <div className="absolute bottom-24 left-4 right-4 flex gap-3">
-                {/* Scan Expiry */}
                 <button
                   onClick={handleScanExpiry}
                   className="flex-1 bg-card/90 backdrop-blur-xl border border-primary/30 rounded-2xl p-4 flex flex-col items-center gap-2 active:scale-95 transition-transform shadow-xl"
@@ -423,8 +643,6 @@ export function ChatPage() {
                     <p className="text-[11px] text-muted-foreground mt-0.5">Read expiry date</p>
                   </div>
                 </button>
-
-                {/* Scan Receipt */}
                 <button
                   onClick={handleScanReceipt}
                   className="flex-1 bg-card/90 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex flex-col items-center gap-2 active:scale-95 transition-transform shadow-xl"
