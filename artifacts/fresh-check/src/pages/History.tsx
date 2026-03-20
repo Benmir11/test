@@ -1,46 +1,13 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { MobileContainer } from "@/components/layout/MobileContainer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
-import { useLocalStore } from "@/hooks/use-local-store";
 import { cn } from "@/lib/utils";
-import { ChevronDown, ChevronRight, Download, Share2, FileText, Table } from "lucide-react";
+import { ChevronDown, ChevronRight, Share2, FileText, Table } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
-
-// ── Store badge config ────────────────────────────────────────────────────────
-const STORE_COLORS: Record<string, { bg: string; text: string; initials: string }> = {
-  "Yochananof": { bg: "bg-blue-600/20",   text: "text-blue-400",   initials: "YO" },
-  "Victory":    { bg: "bg-purple-600/20", text: "text-purple-400", initials: "VI" },
-  "Rami Levy":  { bg: "bg-green-600/20",  text: "text-green-400",  initials: "RL" },
-  "Shufersal":  { bg: "bg-orange-600/20", text: "text-orange-400", initials: "SH" },
-  "Mega":       { bg: "bg-red-600/20",    text: "text-red-400",    initials: "ME" },
-};
-function storeStyle(name: string) {
-  return STORE_COLORS[name] ?? { bg: "bg-white/10", text: "text-white/60", initials: name.slice(0,2).toUpperCase() };
-}
-
-// ── Period filter ─────────────────────────────────────────────────────────────
-type Period = "1M" | "3M" | "6M" | "1Y" | "All";
-const PERIODS: Period[] = ["1M", "3M", "6M", "1Y", "All"];
-
-function filterByPeriod(receipts: { date: string }[], period: Period) {
-  const now = new Date();
-  const cutoff = new Date(now);
-  if (period === "1M") cutoff.setMonth(now.getMonth() - 1);
-  else if (period === "3M") cutoff.setMonth(now.getMonth() - 3);
-  else if (period === "6M") cutoff.setMonth(now.getMonth() - 6);
-  else if (period === "1Y") cutoff.setFullYear(now.getFullYear() - 1);
-  else return receipts; // All
-  return receipts.filter(r => new Date(r.date) >= cutoff);
-}
-
-function formatDate(iso: string) {
-  const d = new Date(iso);
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "/");
-}
 
 // ── Annual data ───────────────────────────────────────────────────────────────
 const ANNUAL_DATA: Record<number, {
@@ -175,8 +142,8 @@ const ANNUAL_DATA: Record<number, {
   },
 };
 
-const YEARS = [2026, 2025, 2024, 2023, 2022, 2021];
-const PRO_YEARS = [2022, 2021];
+const YEARS = [2026, 2025];
+const PRO_YEARS: number[] = [];
 
 // ── Simple SVG Pie ────────────────────────────────────────────────────────────
 function SimplePie({ data }: { data: { pct: number; color: string; name: string }[] }) {
@@ -207,21 +174,6 @@ function SimplePie({ data }: { data: { pct: number; color: string; name: string 
 
 // ── Main Component ────────────────────────────────────────────────────────────
 export function HistoryPage() {
-  const { receipts } = useLocalStore();
-  const [tab, setTab] = useState<"history" | "annual">("history");
-
-  // ── History tab state ─────────────────────────────────────────────────────
-  const [period, setPeriod] = useState<Period>("1M");
-
-  const filtered = useMemo(() => {
-    const sorted = [...receipts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    return filterByPeriod(sorted, period);
-  }, [receipts, period]);
-
-  const totalSpent = useMemo(() => filtered.reduce((s, r) => s + (r.totalPrice ?? 0), 0), [filtered]);
-  const uniqueStores = useMemo(() => new Set(filtered.map(r => r.storeName)).size, [filtered]);
-
-  // ── Annual tab state ──────────────────────────────────────────────────────
   const [year, setYear] = useState(2026);
   const [showAllBought, setShowAllBought] = useState(false);
   const [showAllMonths, setShowAllMonths] = useState(false);
@@ -237,107 +189,8 @@ export function HistoryPage() {
       <Header />
       <Sidebar />
 
-      {/* ── Tab strip ── */}
-      <div className="flex mx-4 mt-3 mb-1 bg-[#0e1a16] rounded-2xl p-1 gap-1 flex-shrink-0">
-        {(["history", "annual"] as const).map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={cn(
-              "flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all",
-              tab === t ? "bg-primary text-black shadow" : "text-muted-foreground hover:text-white"
-            )}
-          >
-            {t === "history" ? "History" : "Annual Reports"}
-          </button>
-        ))}
-      </div>
-
       <main className="flex-1 overflow-y-auto pb-28 hide-scrollbar">
-        <AnimatePresence mode="wait">
-
-          {/* ══════════════ HISTORY TAB ══════════════ */}
-          {tab === "history" && (
-            <motion.div key="history" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.18 }}>
-
-              {/* Period filters */}
-              <div className="flex gap-2 px-4 mt-3 overflow-x-auto hide-scrollbar">
-                {PERIODS.map(p => (
-                  <button
-                    key={p}
-                    onClick={() => setPeriod(p)}
-                    className={cn(
-                      "flex-shrink-0 px-4 py-1.5 rounded-full border text-sm font-bold transition-all",
-                      period === p
-                        ? "bg-primary text-black border-primary"
-                        : "bg-card border-white/10 text-white/55 hover:border-primary/30"
-                    )}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-
-              {/* Summary card */}
-              <div className="mx-4 mt-3 bg-card border border-white/8 rounded-2xl p-5 text-center">
-                <p className="text-xs text-white/45 mb-1">Total Spent</p>
-                <p className="text-4xl font-bold text-white tracking-tight">${totalSpent.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</p>
-                <p className="text-xs text-white/40 mt-1.5">{filtered.length} Purchases • {uniqueStores} Store{uniqueStores !== 1 ? "s" : ""}</p>
-              </div>
-
-              {/* Export button */}
-              <div className="mx-4 mt-3">
-                <button className="w-full py-3.5 rounded-2xl font-bold text-white flex items-center justify-center gap-2 active:scale-95 transition-transform"
-                  style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}>
-                  <Download className="w-4 h-4" /> Export to Excel
-                </button>
-              </div>
-
-              {/* Receipt list */}
-              <div className="px-4 mt-3 space-y-3 pb-2">
-                {filtered.length === 0 ? (
-                  <div className="text-center py-12 text-white/30">
-                    <p className="text-4xl mb-3">🧾</p>
-                    <p className="font-semibold">No receipts in this period</p>
-                    <p className="text-xs mt-1">Try selecting a longer time range</p>
-                  </div>
-                ) : filtered.map(r => {
-                  const s = storeStyle(r.storeName ?? "");
-                  return (
-                    <motion.div
-                      key={r.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="bg-card border border-white/8 rounded-2xl px-4 py-3.5"
-                    >
-                      {/* Top row */}
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0", s.bg, s.text)}>
-                            {s.initials}
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold text-white leading-tight">{r.storeName}</p>
-                            <p className="text-[11px] text-white/35 mt-0.5">{formatDate(r.date!)} • {r.time}</p>
-                          </div>
-                        </div>
-                        <span className="text-[11px] text-white/30 font-mono">{r.receiptNumber}</span>
-                      </div>
-                      {/* Bottom row */}
-                      <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-white/[0.07]">
-                        <span className="text-base font-bold text-primary">${(r.totalPrice ?? 0).toFixed(2)}</span>
-                        <span className="text-[11px] text-white/35">{r.itemCount} items</span>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* ══════════════ ANNUAL REPORTS TAB ══════════════ */}
-          {tab === "annual" && (
-            <motion.div key="annual" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.18 }}>
+        <div>
 
               {/* Year pills */}
               <div className="flex flex-wrap gap-2 px-4 mt-3">
@@ -543,9 +396,7 @@ export function HistoryPage() {
                 </button>
               </div>
 
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </main>
     </MobileContainer>
   );
