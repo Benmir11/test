@@ -22,7 +22,7 @@ export function Sidebar() {
     { icon: Bell, label: "Notifications", path: "/notifications", color: "text-purple-400" },
     { icon: Globe, label: "Language", path: "#", color: "text-green-400" },
     { icon: Shield, label: "Privacy Policy", path: "/privacy", color: "text-teal-400" },
-    { icon: HelpCircle, label: "Help & Support", path: "#", color: "text-pink-400" },
+    { icon: HelpCircle, label: "Help & Support", path: "/help", color: "text-pink-400" },
     { icon: User, label: "My Profile", path: "/profile", color: "text-white" },
   ];
 
