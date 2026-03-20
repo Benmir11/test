@@ -66,12 +66,53 @@ const initialStorageItems: StorageItem[] = [
 ];
 
 const initialReceipts: Receipt[] = [
-  { id: 1, receiptNumber: "RC-001", storeName: "Rami Levy", totalPrice: 142.50, date: "2025-05-08", time: "14:30", itemCount: 12 },
-  { id: 2, receiptNumber: "RC-002", storeName: "Shufersal", totalPrice: 89.90, date: "2025-05-05", time: "09:15", itemCount: 8 },
-  { id: 3, receiptNumber: "RC-003", storeName: "Yochananof", totalPrice: 210.00, date: "2025-05-01", time: "18:45", itemCount: 24 },
-  { id: 4, receiptNumber: "RC-004", storeName: "Rami Levy", totalPrice: 67.30, date: "2025-04-28", time: "11:20", itemCount: 5 },
-  { id: 5, receiptNumber: "RC-005", storeName: "Victory", totalPrice: 155.80, date: "2025-04-20", time: "16:05", itemCount: 15 },
-  { id: 6, receiptNumber: "RC-006", storeName: "Shufersal", totalPrice: 99.20, date: "2025-04-15", time: "10:30", itemCount: 9 },
+  // March 2026
+  { id: 1,  receiptNumber: "RC-001", storeName: "Yochananof", totalPrice: 295.00, date: "2026-03-19", time: "14:19", itemCount: 3 },
+  { id: 2,  receiptNumber: "RC-002", storeName: "Victory",    totalPrice: 282.00, date: "2026-03-19", time: "08:42", itemCount: 4 },
+  { id: 3,  receiptNumber: "RC-003", storeName: "Rami Levy",  totalPrice: 151.00, date: "2026-03-07", time: "19:25", itemCount: 7 },
+  { id: 4,  receiptNumber: "RC-004", storeName: "Yochananof", totalPrice: 234.00, date: "2026-03-01", time: "13:18", itemCount: 8 },
+  // February 2026
+  { id: 5,  receiptNumber: "RC-005", storeName: "Shufersal",  totalPrice: 178.50, date: "2026-02-24", time: "11:05", itemCount: 14 },
+  { id: 6,  receiptNumber: "RC-006", storeName: "Victory",    totalPrice: 312.00, date: "2026-02-18", time: "17:30", itemCount: 22 },
+  { id: 7,  receiptNumber: "RC-007", storeName: "Rami Levy",  totalPrice: 88.40,  date: "2026-02-10", time: "09:55", itemCount: 6 },
+  { id: 8,  receiptNumber: "RC-008", storeName: "Yochananof", totalPrice: 195.60, date: "2026-02-03", time: "15:20", itemCount: 11 },
+  // January 2026
+  { id: 9,  receiptNumber: "RC-009", storeName: "Shufersal",  totalPrice: 223.00, date: "2026-01-28", time: "13:40", itemCount: 18 },
+  { id: 10, receiptNumber: "RC-010", storeName: "Mega",        totalPrice: 144.80, date: "2026-01-20", time: "10:15", itemCount: 9 },
+  { id: 11, receiptNumber: "RC-011", storeName: "Victory",    totalPrice: 267.30, date: "2026-01-12", time: "16:50", itemCount: 16 },
+  { id: 12, receiptNumber: "RC-012", storeName: "Rami Levy",  totalPrice: 91.50,  date: "2026-01-05", time: "08:30", itemCount: 5 },
+  // December 2025
+  { id: 13, receiptNumber: "RC-013", storeName: "Yochananof", totalPrice: 345.00, date: "2025-12-27", time: "11:00", itemCount: 20 },
+  { id: 14, receiptNumber: "RC-014", storeName: "Victory",    totalPrice: 188.50, date: "2025-12-15", time: "14:45", itemCount: 12 },
+  { id: 15, receiptNumber: "RC-015", storeName: "Shufersal",  totalPrice: 137.20, date: "2025-12-08", time: "09:20", itemCount: 8 },
+  // November 2025
+  { id: 16, receiptNumber: "RC-016", storeName: "Rami Levy",  totalPrice: 204.00, date: "2025-11-22", time: "17:10", itemCount: 15 },
+  { id: 17, receiptNumber: "RC-017", storeName: "Victory",    totalPrice: 156.80, date: "2025-11-10", time: "12:35", itemCount: 10 },
+  { id: 18, receiptNumber: "RC-018", storeName: "Shufersal",  totalPrice: 89.40,  date: "2025-11-04", time: "10:05", itemCount: 6 },
+  // October 2025
+  { id: 19, receiptNumber: "RC-019", storeName: "Yochananof", totalPrice: 278.00, date: "2025-10-25", time: "13:00", itemCount: 17 },
+  { id: 20, receiptNumber: "RC-020", storeName: "Mega",        totalPrice: 112.60, date: "2025-10-14", time: "11:25", itemCount: 7 },
+  // September 2025
+  { id: 21, receiptNumber: "RC-021", storeName: "Victory",    totalPrice: 231.50, date: "2025-09-20", time: "16:00", itemCount: 13 },
+  { id: 22, receiptNumber: "RC-022", storeName: "Rami Levy",  totalPrice: 145.00, date: "2025-09-08", time: "09:40", itemCount: 9 },
+  // August 2025
+  { id: 23, receiptNumber: "RC-023", storeName: "Shufersal",  totalPrice: 198.30, date: "2025-08-19", time: "14:15", itemCount: 14 },
+  { id: 24, receiptNumber: "RC-024", storeName: "Victory",    totalPrice: 167.00, date: "2025-08-06", time: "10:50", itemCount: 11 },
+  // July 2025
+  { id: 25, receiptNumber: "RC-025", storeName: "Yochananof", totalPrice: 289.00, date: "2025-07-22", time: "12:30", itemCount: 19 },
+  { id: 26, receiptNumber: "RC-026", storeName: "Rami Levy",  totalPrice: 103.70, date: "2025-07-09", time: "09:10", itemCount: 7 },
+  // June 2025
+  { id: 27, receiptNumber: "RC-027", storeName: "Shufersal",  totalPrice: 174.50, date: "2025-06-18", time: "15:30", itemCount: 12 },
+  { id: 28, receiptNumber: "RC-028", storeName: "Victory",    totalPrice: 222.00, date: "2025-06-05", time: "11:45", itemCount: 15 },
+  // May 2025
+  { id: 29, receiptNumber: "RC-029", storeName: "Rami Levy",  totalPrice: 142.50, date: "2025-05-08", time: "14:30", itemCount: 12 },
+  { id: 30, receiptNumber: "RC-030", storeName: "Shufersal",  totalPrice: 89.90,  date: "2025-05-05", time: "09:15", itemCount: 8 },
+  // April 2025
+  { id: 31, receiptNumber: "RC-031", storeName: "Victory",    totalPrice: 155.80, date: "2025-04-20", time: "16:05", itemCount: 15 },
+  { id: 32, receiptNumber: "RC-032", storeName: "Shufersal",  totalPrice: 99.20,  date: "2025-04-15", time: "10:30", itemCount: 9 },
+  // March 2025
+  { id: 33, receiptNumber: "RC-033", storeName: "Yochananof", totalPrice: 261.00, date: "2025-03-25", time: "13:00", itemCount: 16 },
+  { id: 34, receiptNumber: "RC-034", storeName: "Rami Levy",  totalPrice: 118.40, date: "2025-03-10", time: "10:20", itemCount: 8 },
 ];
 
 const initialHistory: HistoryEntry[] = initialReceipts.map(r => ({
@@ -132,7 +173,7 @@ export const useLocalStore = create<AppState>()(
       setSidebarOpen: (isOpen) => set({ isSidebarOpen: isOpen }),
     }),
     {
-      name: 'fresh-check-storage-v2',
+      name: 'fresh-check-storage-v3',
       partialize: (state) => ({ 
         groceryItems: state.groceryItems, 
         storageItems: state.storageItems,
