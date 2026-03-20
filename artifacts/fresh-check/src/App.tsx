@@ -13,6 +13,7 @@ import { FoodyPage } from "./pages/Foody";
 import { SubscriptionPage } from "./pages/Subscription";
 import { PrivacyPage } from "./pages/Privacy";
 import { ProfilePage } from "./pages/Profile";
+import { NotificationsPage } from "./pages/Notifications";
 import NotFound from "./pages/not-found";
 
 const queryClient = new QueryClient({
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/subscription" component={SubscriptionPage} />
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/profile" component={ProfilePage} />
+      <Route path="/notifications" component={NotificationsPage} />
       <Route component={NotFound} />
     </Switch>
   );
