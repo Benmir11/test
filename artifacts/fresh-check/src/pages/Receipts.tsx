@@ -53,15 +53,15 @@ export function ReceiptsPage() {
         {/* Upload Receipts — big clickable rectangle */}
         <button
           onClick={handleUploadClick}
-          className="w-full mb-4 py-5 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 group"
+          className="w-full mb-3 py-2.5 px-4 rounded-2xl border border-dashed border-primary/40 bg-primary/5 hover:bg-primary/10 active:scale-[0.98] transition-all flex items-center gap-3 group"
         >
-          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition-colors">
-            <Camera className="w-6 h-6 text-primary" />
+          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition-colors flex-shrink-0">
+            <Camera className="w-4 h-4 text-primary" />
           </div>
-          <div className="text-center">
-            <p className="font-bold text-white text-base">Upload Receipt</p>
-            <p className="text-xs text-muted-foreground mt-0.5 flex items-center justify-center gap-1">
-              <Camera className="w-3 h-3" /> Take Photo &nbsp;·&nbsp; <Image className="w-3 h-3" /> Choose from Gallery
+          <div>
+            <p className="font-bold text-white text-sm">Upload Receipt</p>
+            <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+              <Camera className="w-2.5 h-2.5" /> Take Photo &nbsp;·&nbsp; <Image className="w-2.5 h-2.5" /> Gallery
             </p>
           </div>
         </button>
