@@ -15,6 +15,7 @@ import { PrivacyPage } from "./pages/Privacy";
 import { ProfilePage } from "./pages/Profile";
 import { NotificationsPage } from "./pages/Notifications";
 import { HelpPage } from "./pages/Help";
+import { AnnualStatsPage } from "./pages/AnnualStats";
 import NotFound from "./pages/not-found";
 
 const queryClient = new QueryClient({
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/profile" component={ProfilePage} />
       <Route path="/notifications" component={NotificationsPage} />
       <Route path="/help" component={HelpPage} />
+      <Route path="/annual" component={AnnualStatsPage} />
       <Route component={NotFound} />
     </Switch>
   );

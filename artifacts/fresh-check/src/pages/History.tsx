@@ -4,9 +4,10 @@ import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
 import {
-  Download, ChevronDown, ChevronRight, TrendingUp,
-  BarChart3, Leaf, Share2, FileText,
+  Download, ChevronDown, TrendingUp,
+  BarChart3, Leaf, Share2, FileText, ChevronRight,
 } from "lucide-react";
+import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -81,6 +82,7 @@ function buildStores(receipts: { storeName: string; totalPrice: number }[]) {
 // ─── Component ────────────────────────────────────────────────────────────────
 export function HistoryPage() {
   const { receipts } = useLocalStore();
+  const [, setLocation] = useLocation();
 
   const [period, setPeriod] = useState<Period>("1M");
   const [showStats, setShowStats] = useState(false);
@@ -123,6 +125,16 @@ export function HistoryPage() {
               </button>
             ))}
           </div>
+
+          {/* Annual Report link */}
+          <button onClick={() => setLocation("/annual")}
+            className="w-full mt-2.5 flex items-center justify-between px-4 py-3 rounded-2xl bg-primary/8 border border-primary/20 hover:bg-primary/12 active:scale-[0.98] transition-all">
+            <div className="flex items-center gap-2.5">
+              <BarChart3 className="w-4 h-4 text-primary" />
+              <span className="text-sm font-semibold text-white">Annual Statistics</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-primary/60" />
+          </button>
         </div>
 
         {/* ── Summary card ─────────────────────────────────────────────────── */}
