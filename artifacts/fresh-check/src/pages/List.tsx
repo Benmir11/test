@@ -273,9 +273,9 @@ export function ListPage() {
             </AnimatePresence>
 
             {/* 3-column item rows — 10 rows = 30 items */}
-            <div className="relative z-10">
+            <div className="relative z-10" style={{ minHeight: 240 }}>
               {groceryItems.length === 0 && (
-                <p className="text-center py-8 text-white/25 pl-9" style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}>
+                <p className="text-center py-10 text-white/25 pl-9" style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}>
                   List is empty 🛒
                 </p>
               )}
@@ -318,11 +318,21 @@ export function ListPage() {
                 </div>
               ))}
 
-              {/* TOTAL ITEMS at bottom-left of card */}
-              <div className="flex items-center px-3 py-2 pl-10 border-t border-white/[0.06] mt-0.5">
+              {/* Card footer: TOTAL ITEMS (left) + Tap to expand (right) */}
+              <div className="flex items-center justify-between px-3 py-2 pl-10 border-t border-white/[0.06] mt-0.5">
                 <span className="text-[9px] font-bold text-white/35 tracking-widest uppercase">
                   TOTAL ITEMS: {groceryItems.length}
                 </span>
+                {groceryItems.length > 0 && (
+                  <button
+                    onClick={() => setExpanded(true)}
+                    className="flex items-center gap-1 text-[9px] text-white/30 hover:text-primary transition-colors active:scale-95"
+                  >
+                    <ChevronDown className="w-2.5 h-2.5" />
+                    {moreCount > 0 ? `+${moreCount} more` : "Tap to expand"}
+                    <ChevronDown className="w-2.5 h-2.5" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -356,18 +366,6 @@ export function ListPage() {
               ✓ {t("list_mark_all")}
             </button>
           </div>
-
-          {/* Tap to expand — centered below buttons */}
-          {groceryItems.length > 0 && (
-            <button
-              onClick={() => setExpanded(true)}
-              className="w-full mt-1.5 py-2 text-[11px] text-white/30 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
-            >
-              <ChevronDown className="w-3 h-3" />
-              {moreCount > 0 ? `+${moreCount} more — tap to expand` : "Tap to expand full list"}
-              <ChevronDown className="w-3 h-3" />
-            </button>
-          )}
         </div>
 
         {/* Estimated Total */}
