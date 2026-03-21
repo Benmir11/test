@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { useEffect } from "react";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 
 import { ListPage } from "./pages/List";
 import { StoragePage } from "./pages/Storage";
@@ -18,6 +19,7 @@ import { NotificationsPage } from "./pages/Notifications";
 import { HelpPage } from "./pages/Help";
 import { AnnualStatsPage } from "./pages/AnnualStats";
 import { OnboardingPage } from "./pages/Onboarding";
+import { LanguagePage } from "./pages/Language";
 import NotFound from "./pages/not-found";
 
 const queryClient = new QueryClient({
@@ -58,6 +60,7 @@ function Router() {
       <Route path="/notifications" component={NotificationsPage} />
       <Route path="/help" component={HelpPage} />
       <Route path="/annual" component={AnnualStatsPage} />
+      <Route path="/language" component={LanguagePage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -67,12 +70,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <OnboardingGuard />
-          <Router />
-          <BottomNavGuard />
-        </WouterRouter>
-        <Toaster />
+        <LanguageProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <OnboardingGuard />
+            <Router />
+            <BottomNavGuard />
+          </WouterRouter>
+          <Toaster />
+        </LanguageProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

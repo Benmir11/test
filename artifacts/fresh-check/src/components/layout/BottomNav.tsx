@@ -2,16 +2,18 @@ import { useLocation, Link } from "wouter";
 import { ListTodo, PackageSearch, Receipt, History, MessageSquare, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function BottomNav() {
   const [location] = useLocation();
+  const { t } = useLanguage();
 
   const navItems = [
-    { path: "/", icon: ListTodo, label: "List" },
-    { path: "/storage", icon: PackageSearch, label: "Storage" },
-    { path: "/chat", icon: MessageSquare, label: "Chat", isCenter: true },
-    { path: "/receipts", icon: Receipt, label: "Receipts" },
-    { path: "/history", icon: History, label: "History" },
+    { path: "/",         icon: ListTodo,      labelKey: "nav_list"     as const },
+    { path: "/storage",  icon: PackageSearch, labelKey: "nav_storage"  as const },
+    { path: "/chat",     icon: MessageSquare, labelKey: "nav_chat"     as const, isCenter: true },
+    { path: "/receipts", icon: Receipt,       labelKey: "nav_receipts" as const },
+    { path: "/history",  icon: History,       labelKey: "nav_history"  as const },
   ];
 
   return (
@@ -21,6 +23,7 @@ export function BottomNav() {
       <div className="bg-[#0e2820]/95 backdrop-blur-xl border-t border-white/5 px-3 pt-1.5 pb-4 flex items-center justify-around">
         {navItems.map((item) => {
           const isActive = location === item.path || (item.path !== "/" && location.startsWith(item.path));
+          const label = t(item.labelKey);
 
           if (item.isCenter) {
             return (
@@ -31,7 +34,7 @@ export function BottomNav() {
                     <Leaf className="w-5 h-5 text-[#061a12] fill-[#061a12] relative z-10" />
                   </div>
                   <span className={cn("block text-center text-[9px] font-medium mt-0.5 transition-colors", isActive ? "text-primary" : "text-muted-foreground")}>
-                    Chat
+                    {label}
                   </span>
                 </Link>
               </div>
@@ -52,7 +55,7 @@ export function BottomNav() {
                 )}
                 <item.icon className={cn("w-[18px] h-[18px] transition-colors duration-200", isActive ? "text-primary" : "text-muted-foreground")} />
                 <span className={cn("text-[9px] font-medium transition-colors duration-200", isActive ? "text-primary" : "text-muted-foreground")}>
-                  {item.label}
+                  {label}
                 </span>
               </div>
             </Link>

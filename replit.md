@@ -91,6 +91,14 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/fresh-check` — i18n / Language System
+
+- Language context: `src/contexts/LanguageContext.tsx` — wraps app, reads `fc_language` from localStorage, applies `dir` and `lang` to `<html>`, exposes `t(key)` helper
+- Translations: `src/i18n/translations.ts` — 4 languages (en, he, ar, es), full key set
+- Language picker: `src/pages/Language.tsx` at `/language` — card selection, preview block, save animation
+- RTL: Hebrew + Arabic automatically set `dir="rtl"` on the document
+- Keys translated across: BottomNav labels, Sidebar menu items, List, Storage, Receipts, History pages
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

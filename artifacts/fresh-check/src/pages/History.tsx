@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
@@ -82,6 +83,7 @@ function buildStores(receipts: { storeName: string; totalPrice: number }[]) {
 // ─── Component ────────────────────────────────────────────────────────────────
 export function HistoryPage() {
   const { receipts } = useLocalStore();
+  const { t } = useLanguage();
   const [, setLocation] = useLocation();
 
   const [period, setPeriod] = useState<Period>("1M");
@@ -131,7 +133,7 @@ export function HistoryPage() {
             className="w-full mt-2.5 flex items-center justify-between px-4 py-3 rounded-2xl bg-primary/8 border border-primary/20 hover:bg-primary/12 active:scale-[0.98] transition-all">
             <div className="flex items-center gap-2.5">
               <BarChart3 className="w-4 h-4 text-primary" />
-              <span className="text-sm font-semibold text-white">Annual Statistics</span>
+              <span className="text-sm font-semibold text-white">{t("history_annual_stats")}</span>
             </div>
             <ChevronRight className="w-4 h-4 text-primary/60" />
           </button>
@@ -145,7 +147,7 @@ export function HistoryPage() {
           transition={{ duration: 0.2 }}
           className="mx-4 mt-4 bg-card border border-white/8 rounded-2xl p-5 text-center"
         >
-          <p className="text-xs text-white/35 mb-1 tracking-wide">Total Spent</p>
+          <p className="text-xs text-white/35 mb-1 tracking-wide">{t("history_total_spent")}</p>
           <p className="text-4xl font-bold text-primary mb-2.5">
             ${totalSpent.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
           </p>
@@ -157,7 +159,7 @@ export function HistoryPage() {
         {/* ── Export button ─────────────────────────────────────────────────── */}
         <div className="mx-4 mt-3">
           <button className="w-full py-3.5 rounded-2xl bg-primary font-bold text-black text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform shadow-lg shadow-primary/25">
-            <Download className="w-4 h-4" /> Export to Excel
+            <Download className="w-4 h-4" /> {t("history_export_excel")}
           </button>
         </div>
 
@@ -171,7 +173,7 @@ export function HistoryPage() {
                 animate={{ opacity: 1 }}
                 className="py-16 text-center text-white/25 text-sm"
               >
-                No receipts in this period
+                {t("history_no_receipts")}
               </motion.p>
             )}
 

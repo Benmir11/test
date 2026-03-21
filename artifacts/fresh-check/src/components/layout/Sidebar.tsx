@@ -1,14 +1,16 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { 
   X, ChefHat, BarChart3, Star, Bell, 
   Globe, Shield, HelpCircle, User, Leaf
 } from "lucide-react";
 import { useLocalStore } from "@/hooks/use-local-store";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function Sidebar() {
   const { isSidebarOpen, setSidebarOpen } = useLocalStore();
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
 
   const handleNav = (path: string) => {
     setSidebarOpen(false);
@@ -16,14 +18,14 @@ export function Sidebar() {
   };
 
   const menuItems = [
-    { icon: ChefHat, label: "Foody", path: "/foody", badge: "NEW", color: "text-orange-400" },
-    { icon: BarChart3, label: "Annual Report", path: "/annual", color: "text-blue-400" },
-    { icon: Star, label: "Subscription", path: "/subscription", color: "text-yellow-400" },
-    { icon: Bell, label: "Notifications", path: "/notifications", color: "text-purple-400" },
-    { icon: Globe, label: "Language", path: "#", color: "text-green-400" },
-    { icon: Shield, label: "Privacy Policy", path: "/privacy", color: "text-teal-400" },
-    { icon: HelpCircle, label: "Help & Support", path: "/help", color: "text-pink-400" },
-    { icon: User, label: "My Profile", path: "/profile", color: "text-white" },
+    { icon: ChefHat, label: t("sidebar_foody"),         path: "/foody",         badge: "NEW", color: "text-orange-400" },
+    { icon: BarChart3, label: t("sidebar_annual"),       path: "/annual",        color: "text-blue-400" },
+    { icon: Star, label: t("sidebar_subscription"),      path: "/subscription",  color: "text-yellow-400" },
+    { icon: Bell, label: t("sidebar_notifications"),     path: "/notifications", color: "text-purple-400" },
+    { icon: Globe, label: t("sidebar_language"),         path: "/language",      color: "text-green-400" },
+    { icon: Shield, label: t("sidebar_privacy"),         path: "/privacy",       color: "text-teal-400" },
+    { icon: HelpCircle, label: t("sidebar_help"),        path: "/help",          color: "text-pink-400" },
+    { icon: User, label: t("sidebar_profile"),           path: "/profile",       color: "text-white" },
   ];
 
   return (
@@ -72,7 +74,7 @@ export function Sidebar() {
             <div className="flex-1 overflow-y-auto py-3 hide-scrollbar">
               {menuItems.map((item) => (
                 <button
-                  key={item.label}
+                  key={item.path}
                   onClick={() => handleNav(item.path)}
                   className="w-full flex items-center gap-3.5 px-5 py-3.5 hover:bg-white/5 active:bg-white/8 transition-colors text-left group"
                 >

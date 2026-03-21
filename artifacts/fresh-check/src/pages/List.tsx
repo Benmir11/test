@@ -6,6 +6,7 @@ import { useLocalStore } from "@/hooks/use-local-store";
 import { ChevronDown, ChevronUp, Lightbulb, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const COLS = 3;
 const COMPACT_MAX = COLS * 14; // 42 items max in compact view
@@ -31,6 +32,7 @@ const SUGGESTIONS = [
 
 export function ListPage() {
   const { groceryItems, toggleGroceryItem, clearCheckedGrocery, markAllGrocery, addGroceryItem } = useLocalStore();
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const [showAddInput, setShowAddInput] = useState(false);
@@ -86,7 +88,7 @@ export function ListPage() {
               <div className="flex items-center gap-2">
                 <span className="text-lg">✏️</span>
                 <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-white">
-                  Grocery List
+                  {t("list_title")}
                 </span>
                 <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-semibold">
                   {groceryItems.length}
@@ -101,7 +103,7 @@ export function ListPage() {
             <form onSubmit={handleAdd} className="flex items-center gap-2 px-4 py-2.5 border-b border-white/10">
               <input
                 type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
-                placeholder="Add an item..."
+                placeholder={t("list_add_placeholder")}
                 className="flex-1 bg-transparent text-white placeholder:text-white/30 focus:outline-none"
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "17px" }}
               />
@@ -185,7 +187,7 @@ export function ListPage() {
                 )}
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "16px" }}
               >
-                <Trash2 className="w-4 h-4" /> Clear All
+                <Trash2 className="w-4 h-4" /> {t("list_clear_checked")}
               </button>
               <button
                 onClick={markAllGrocery}
@@ -196,7 +198,7 @@ export function ListPage() {
                 )}
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "16px" }}
               >
-                ✓ Mark All
+                ✓ {t("list_mark_all")}
               </button>
             </div>
           </motion.div>
@@ -232,7 +234,7 @@ export function ListPage() {
                   ✏️
                 </button>
                 <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-white">
-                  Grocery List
+                  {t("list_title")}
                 </span>
                 {groceryItems.length > 0 && (
                   <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-semibold">
@@ -260,7 +262,7 @@ export function ListPage() {
                     <input
                       autoFocus
                       type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
-                      placeholder="Add an item..."
+                      placeholder={t("list_add_placeholder")}
                       className="flex-1 bg-transparent text-white placeholder:text-white/25 focus:outline-none"
                       style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
                     />
@@ -342,7 +344,7 @@ export function ListPage() {
               )}
               style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
             >
-              <Trash2 className="w-3.5 h-3.5" /> Clear All
+              <Trash2 className="w-3.5 h-3.5" /> {t("list_clear_checked")}
             </button>
             <button
               onClick={markAllGrocery}
@@ -355,7 +357,7 @@ export function ListPage() {
               )}
               style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
             >
-              ✓ Mark All
+              ✓ {t("list_mark_all")}
             </button>
           </div>
         </div>

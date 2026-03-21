@@ -6,6 +6,7 @@ import { useLocalStore } from "@/hooks/use-local-store";
 import { Box, Plus, ChevronDown, ChevronUp, Trash2, RefreshCw, X, Check, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 function calcDaysLeft(dateStr: string): number {
@@ -233,6 +234,7 @@ export function StoragePage() {
   const [listOpen, setListOpen] = useState(false);
   const [updateSheetOpen, setUpdateSheetOpen] = useState(false);
   const { storageItems, removeStorageItem } = useLocalStore();
+  const { t } = useLanguage();
 
   const items = storageItems.filter(i => i.location === tab);
   const expiringSoonCount = items.filter(i => i.daysLeft <= 2).length;
@@ -263,13 +265,13 @@ export function StoragePage() {
               <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
                 <Box className="w-4 h-4" />
               </div>
-              <h2 className="text-lg font-bold">Storage</h2>
+              <h2 className="text-lg font-bold">{t("storage_title")}</h2>
             </div>
             <button
               onClick={() => setUpdateSheetOpen(true)}
               className="text-[11px] font-semibold px-3 py-1.5 rounded-full border border-primary/40 bg-primary/10 text-primary flex items-center gap-1.5 hover:bg-primary/20 active:scale-95 transition-all"
             >
-              <RefreshCw className="w-3 h-3" /> Update Expiry
+              <RefreshCw className="w-3 h-3" /> {t("storage_update_expiry")}
             </button>
           </div>
 
@@ -280,23 +282,23 @@ export function StoragePage() {
               className={cn("flex-1 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all",
                 tab === "fridge" ? "bg-primary text-primary-foreground shadow-lg" : "text-muted-foreground hover:text-white"
               )}
-            >🧊 Fridge</button>
+            >🧊 {t("storage_fridge")}</button>
             <button
               onClick={() => setTab("pantry")}
               className={cn("flex-1 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all",
                 tab === "pantry" ? "bg-primary text-primary-foreground shadow-lg" : "text-muted-foreground hover:text-white"
               )}
-            >📦 Pantry</button>
+            >📦 {t("storage_pantry")}</button>
           </div>
 
           {/* Stats */}
           <div className="flex gap-2">
             <div className="flex-1 bg-card rounded-xl p-2.5 border border-white/5 text-center">
-              <div className="text-[10px] text-muted-foreground mb-0.5">Items</div>
+              <div className="text-[10px] text-muted-foreground mb-0.5">{t("storage_items")}</div>
               <div className="text-lg font-bold text-primary">{items.length}</div>
             </div>
             <div className="flex-1 bg-card rounded-xl p-2.5 border border-red-500/20 text-center">
-              <div className="text-[10px] text-muted-foreground mb-0.5">Expiring Soon</div>
+              <div className="text-[10px] text-muted-foreground mb-0.5">{t("storage_expiring_soon")}</div>
               <div className="text-lg font-bold text-red-500">{expiringSoonCount}</div>
             </div>
             <div className="flex-1 bg-card rounded-xl p-2.5 border border-white/5 text-center">

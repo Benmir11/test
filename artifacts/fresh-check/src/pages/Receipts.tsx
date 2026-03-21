@@ -6,6 +6,7 @@ import { useLocalStore } from "@/hooks/use-local-store";
 import { Camera, Search, SlidersHorizontal, Image, X, ExternalLink } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // ─── Sample items per receipt ──────────────────────────────────────────────────
 type LineItem = { name: string; qty: number; price: number };
@@ -185,6 +186,7 @@ function ReceiptSheet({ receipt, onClose }: { receipt: Receipt; onClose: () => v
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export function ReceiptsPage() {
   const { receipts } = useLocalStore();
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Receipt | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -222,7 +224,7 @@ export function ReceiptsPage() {
 
       <main className="flex-1 flex flex-col pb-24 px-4 overflow-y-auto hide-scrollbar">
 
-        <h2 className="text-2xl font-bold py-4">Receipts</h2>
+        <h2 className="text-2xl font-bold py-4">{t("receipts_title")}</h2>
 
         {/* Upload button */}
         <button onClick={handleUploadClick}
@@ -231,16 +233,16 @@ export function ReceiptsPage() {
             <Camera className="w-4 h-4 text-primary" />
           </div>
           <div>
-            <p className="font-bold text-white text-sm">Upload Receipt</p>
+            <p className="font-bold text-white text-sm">{t("receipts_upload")}</p>
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <Camera className="w-2.5 h-2.5" /> Take Photo &nbsp;·&nbsp; <Image className="w-2.5 h-2.5" /> Gallery
+              <Camera className="w-2.5 h-2.5" /> {t("receipts_take_photo")} &nbsp;·&nbsp; <Image className="w-2.5 h-2.5" /> {t("receipts_gallery")}
             </p>
           </div>
         </button>
 
         {/* Last 2 weeks notice */}
         <div className="flex items-center justify-between mb-3">
-          <p className="text-[11px] text-white/30">Showing last 2 weeks</p>
+          <p className="text-[11px] text-white/30">{t("receipts_last_2_weeks")}</p>
           <p className="text-[11px] text-white/30">{recent.length} receipt{recent.length !== 1 ? "s" : ""}</p>
         </div>
 
@@ -248,7 +250,7 @@ export function ReceiptsPage() {
         <div className="flex gap-2 mb-4">
           <div className="flex-1 flex items-center gap-2 bg-card border border-white/5 rounded-xl px-4 py-3">
             <Search className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            <input type="text" placeholder="Search receipt or store..."
+            <input type="text" placeholder={t("receipts_search")}
               value={search} onChange={e => setSearch(e.target.value)}
               className="bg-transparent border-none focus:outline-none text-sm w-full" />
           </div>
@@ -267,7 +269,7 @@ export function ReceiptsPage() {
 
           <div className="divide-y divide-white/5">
             {filtered.length === 0 && (
-              <div className="py-12 text-center text-muted-foreground text-sm">No receipts in the last 2 weeks.</div>
+              <div className="py-12 text-center text-muted-foreground text-sm">{t("receipts_none")}</div>
             )}
             {filtered.map(receipt => (
               <div key={receipt.id}
