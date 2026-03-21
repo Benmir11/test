@@ -323,7 +323,7 @@ function PlanScreen({ onComplete }: { onComplete: (plan: Plan) => void }) {
 }
 
 // ─── Screen 5: Done ───────────────────────────────────────────────────────────
-function DoneScreen({ onEnter }: { onEnter: () => void }) {
+function DoneScreen({ onEnterScan, onEnterList }: { onEnterScan: () => void; onEnterList: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center flex-1 px-8">
       <motion.div className="flex flex-col items-center gap-4 text-center"
@@ -360,12 +360,12 @@ function DoneScreen({ onEnter }: { onEnter: () => void }) {
         </div>
 
         <div className="flex flex-col gap-2.5 w-full mt-4">
-          <button onClick={onEnter}
+          <button onClick={onEnterScan}
             className="w-full h-14 rounded-[18px] font-bold text-[16px] text-[#0a1a0e] active:scale-[0.97] transition-transform"
             style={{ background: "#2dff7a", boxShadow: "0 4px 24px rgba(45,255,122,0.3)", fontFamily: "'Syne', sans-serif" }}>
             Scan My First Product 📸
           </button>
-          <button onClick={onEnter}
+          <button onClick={onEnterList}
             className="w-full h-11 rounded-[14px] border border-[#1e3024] text-[#6b8c74] text-[14px] hover:border-[#1a9948] hover:text-[#e8f5ec] transition-colors">
             Build My Grocery List
           </button>
@@ -419,6 +419,11 @@ export function OnboardingPage() {
     setLocation("/");
   }
 
+  function finishToScan() {
+    localStorage.setItem("fc_onboarded", "1");
+    setLocation("/chat");
+  }
+
   function nextStep() {
     setStep(s => s + 1);
   }
@@ -468,7 +473,7 @@ export function OnboardingPage() {
             {step === 2 && <FeaturesScreen onNext={nextStep} />}
             {step === 3 && <PersonalizeScreen onNext={nextStep} />}
             {step === 4 && <PlanScreen onComplete={() => setStep(5)} />}
-            {step === 5 && <DoneScreen onEnter={finish} />}
+            {step === 5 && <DoneScreen onEnterScan={finishToScan} onEnterList={finish} />}
 
           </motion.div>
         </AnimatePresence>

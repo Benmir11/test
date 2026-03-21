@@ -3,7 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { Camera, Mic, Receipt, ScanLine, Send } from "lucide-react";
+import { Camera, ChevronLeft, Mic, Receipt, ScanLine, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -612,6 +612,15 @@ export function ChatPage() {
                 className="absolute inset-0 w-full h-full object-cover opacity-40"
                 alt="camera view"
               />
+
+              {/* Back button → Chat */}
+              <button
+                onClick={() => setView("chat")}
+                className="absolute top-4 left-4 z-30 flex items-center gap-1 bg-black/55 backdrop-blur-sm rounded-full px-3 py-2 text-white/90 text-[13px] font-semibold border border-white/15 active:scale-95 transition-all"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Chat
+              </button>
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="w-60 h-44 border border-primary/30 relative">
                   <div className="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-[3px] border-l-[3px] border-primary" />
