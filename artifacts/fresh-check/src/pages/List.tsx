@@ -273,7 +273,7 @@ export function ListPage() {
             </AnimatePresence>
 
             {/* 3-column item rows — 10 rows = 30 items */}
-            <div className="relative z-10" style={{ minHeight: 240 }}>
+            <div className="relative z-10" style={{ minHeight: 320 }}>
               {groceryItems.length === 0 && (
                 <p className="text-center py-10 text-white/25 pl-9" style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}>
                   List is empty 🛒
@@ -318,22 +318,23 @@ export function ListPage() {
                 </div>
               ))}
 
-              {/* Card footer: TOTAL ITEMS (left) + Tap to expand (right) */}
-              <div className="flex items-center justify-between px-3 py-2 pl-10 border-t border-white/[0.06] mt-0.5">
+              {/* Card footer row 1: TOTAL ITEMS left */}
+              <div className="absolute bottom-8 left-0 right-0 px-3 pl-10 border-t border-white/[0.06] pt-1.5">
                 <span className="text-[9px] font-bold text-white/35 tracking-widest uppercase">
                   TOTAL ITEMS: {groceryItems.length}
                 </span>
-                {groceryItems.length > 0 && (
-                  <button
-                    onClick={() => setExpanded(true)}
-                    className="flex items-center gap-1 text-[9px] text-white/30 hover:text-primary transition-colors active:scale-95"
-                  >
-                    <ChevronDown className="w-2.5 h-2.5" />
-                    {moreCount > 0 ? `+${moreCount} more` : "Tap to expand"}
-                    <ChevronDown className="w-2.5 h-2.5" />
-                  </button>
-                )}
               </div>
+              {/* Card footer row 2: Tap to expand — absolute bottom center */}
+              {groceryItems.length > 0 && (
+                <button
+                  onClick={() => setExpanded(true)}
+                  className="absolute bottom-0 left-0 right-0 py-1.5 flex items-center justify-center gap-1.5 text-[9px] text-white/30 hover:text-primary transition-colors border-t border-white/[0.04]"
+                >
+                  <ChevronDown className="w-2.5 h-2.5" />
+                  {moreCount > 0 ? `+${moreCount} more — tap to expand` : "Tap to expand full list"}
+                  <ChevronDown className="w-2.5 h-2.5" />
+                </button>
+              )}
             </div>
           </div>
 
