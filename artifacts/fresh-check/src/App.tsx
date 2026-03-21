@@ -18,6 +18,7 @@ import { NotificationsPage } from "./pages/Notifications";
 import { HelpPage } from "./pages/Help";
 import { AnnualStatsPage } from "./pages/AnnualStats";
 import { OnboardingPage } from "./pages/Onboarding";
+import { ScanPage } from "./pages/Scan";
 import NotFound from "./pages/not-found";
 
 const queryClient = new QueryClient({
@@ -58,6 +59,7 @@ function Router() {
       <Route path="/notifications" component={NotificationsPage} />
       <Route path="/help" component={HelpPage} />
       <Route path="/annual" component={AnnualStatsPage} />
+      <Route path="/scan" component={ScanPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -81,7 +83,7 @@ function App() {
 
 function BottomNavGuard() {
   const [location] = useLocation();
-  if (location === "/onboarding") return null;
+  if (location === "/onboarding" || location === "/scan") return null;
   return <BottomNav />;
 }
 
