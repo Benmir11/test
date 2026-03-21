@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const COLS = 3;
-const COMPACT_MAX = COLS * 14; // 42 items max in compact view
+const COMPACT_MAX = COLS * 10; // 30 items visible without expanding
 
 // Medium-frequency items people tend to forget
 const SUGGESTIONS = [
@@ -207,43 +207,41 @@ export function ListPage() {
 
       <main className="flex-1 overflow-y-auto pb-28 px-3 hide-scrollbar">
 
-        {/* ── Notebook card (dark, matches reference image) ── */}
+        {/* ── Notebook card ── */}
         <div className="mt-3">
           <div className="relative bg-[#111a17] rounded-2xl border border-white/10 shadow-xl overflow-hidden">
 
-            {/* Red left margin line */}
-            <div className="absolute top-0 bottom-0 left-[42px] w-[1.5px] bg-red-500/40 pointer-events-none z-10" />
+            {/* Red left margin background strip */}
+            <div className="absolute top-0 bottom-0 left-0 w-9 bg-red-900/25 pointer-events-none z-10" />
+            {/* Margin divider line */}
+            <div className="absolute top-0 bottom-0 left-9 w-[1.5px] bg-red-500/55 pointer-events-none z-10" />
 
             {/* Horizontal ruled lines */}
             <div className="absolute inset-0 pointer-events-none" style={{
-              backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 41px, rgba(255,255,255,0.05) 41px, rgba(255,255,255,0.05) 42px)",
-              backgroundPosition: "0 42px",
+              backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 26px, rgba(255,255,255,0.05) 26px, rgba(255,255,255,0.05) 27px)",
+              backgroundPosition: "0 48px",
             }} />
 
-            {/* Header row */}
-            <div className="flex items-center justify-between px-3 pt-3 pb-2.5 border-b border-white/10 relative z-10">
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => { setShowAddInput(v => !v); setNewItemName(""); }}
-                  className={cn(
-                    "text-base transition-transform active:scale-95 select-none",
-                    showAddInput && "rotate-[-10deg]"
-                  )}
-                  title="Add item"
-                >
-                  ✏️
-                </button>
-                <span style={{ fontFamily: "'Caveat', cursive", fontSize: "20px" }} className="font-bold text-white">
-                  {t("list_title")}
-                </span>
-                {groceryItems.length > 0 && (
-                  <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-semibold">
-                    {groceryItems.length}
-                  </span>
+            {/* Header row: [✏️] [title centered] [💡] */}
+            <div className="flex items-center gap-2 px-3 pt-3 pb-2.5 border-b border-white/10 relative z-20">
+              <button
+                onClick={() => { setShowAddInput(v => !v); setNewItemName(""); }}
+                className={cn(
+                  "w-9 h-9 rounded-xl bg-white/10 border border-white/18 flex items-center justify-center text-lg flex-shrink-0 transition-all active:scale-90 hover:bg-white/18 shadow-sm",
+                  showAddInput && "bg-primary/15 border-primary/40 rotate-[-8deg]"
                 )}
-              </div>
-              <button className="w-8 h-8 rounded-lg bg-yellow-400/20 border border-yellow-400/30 flex items-center justify-center text-yellow-400">
-                <Lightbulb className="w-4 h-4" />
+                title="Add item"
+              >
+                ✏️
+              </button>
+              <span
+                className="flex-1 text-center font-bold text-white"
+                style={{ fontFamily: "'Caveat', cursive", fontSize: "22px" }}
+              >
+                {t("list_title")}
+              </span>
+              <button className="w-9 h-9 rounded-xl bg-yellow-400/20 border border-yellow-400/45 flex items-center justify-center text-yellow-400 flex-shrink-0 active:scale-90 transition-all hover:bg-yellow-400/30 shadow-sm">
+                <Lightbulb className="w-5 h-5" />
               </button>
             </div>
 
@@ -256,15 +254,15 @@ export function ListPage() {
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="overflow-hidden border-b border-white/10 relative z-10"
+                  className="overflow-hidden border-b border-white/10 relative z-20"
                 >
-                  <div className="flex items-center gap-2 px-3 py-2">
+                  <div className="flex items-center gap-2 px-3 py-2 pl-11">
                     <input
                       autoFocus
                       type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
                       placeholder={t("list_add_placeholder")}
                       className="flex-1 bg-transparent text-white placeholder:text-white/25 focus:outline-none"
-                      style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}
+                      style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}
                     />
                     <button type="submit" className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 shadow">
                       <Plus className="w-3.5 h-3.5" />
@@ -274,11 +272,11 @@ export function ListPage() {
               )}
             </AnimatePresence>
 
-            {/* 3-column item rows — min-height shows ~6 rows (18 slots) */}
-            <div className="relative z-10" style={{ minHeight: 174 }}>
+            {/* 3-column item rows — 10 rows = 30 items */}
+            <div className="relative z-10">
               {groceryItems.length === 0 && (
-                <p className="text-center py-8 text-white/25" style={{ fontFamily: "'Caveat', cursive", fontSize: "15px" }}>
-                  List is empty, add some items 🛒
+                <p className="text-center py-8 text-white/25 pl-9" style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}>
+                  List is empty 🛒
                 </p>
               )}
 
@@ -289,7 +287,8 @@ export function ListPage() {
                       key={ci}
                       onClick={() => item && toggleGroceryItem(item.id)}
                       className={cn(
-                        "flex items-center gap-1.5 px-2 py-[7px] transition-colors select-none",
+                        "flex items-center gap-1 py-[4px] transition-colors select-none",
+                        ci === 0 ? "pl-10 pr-1" : "px-1.5",
                         ci < COLS - 1 && "border-r border-dashed border-white/10",
                         item ? "cursor-pointer hover:bg-white/5 active:bg-white/10" : "pointer-events-none"
                       )}
@@ -297,18 +296,18 @@ export function ListPage() {
                       {item && (
                         <>
                           <div className={cn(
-                            "w-[14px] h-[14px] rounded-[3px] border flex items-center justify-center flex-shrink-0 transition-all",
+                            "w-[10px] h-[10px] rounded-[2px] border flex items-center justify-center flex-shrink-0 transition-all",
                             item.checked ? "bg-primary border-primary" : "border-white/40 bg-transparent"
                           )}>
                             {item.checked && (
-                              <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+                              <svg className="w-2 h-2 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={3}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
                               </svg>
                             )}
                           </div>
                           <span
-                            className={cn("text-[13px] leading-tight truncate transition-all", item.checked ? "line-through text-white/30" : "text-white/85")}
-                            style={{ fontFamily: "'Caveat', cursive" }}
+                            className={cn("leading-tight truncate transition-all", item.checked ? "line-through text-white/30" : "text-white/85")}
+                            style={{ fontFamily: "'Caveat', cursive", fontSize: "9px" }}
                           >
                             {item.name}
                           </span>
@@ -319,19 +318,16 @@ export function ListPage() {
                 </div>
               ))}
 
-              {/* Expand / more button */}
-              {groceryItems.length > 0 && (
-                <button
-                  onClick={() => setExpanded(true)}
-                  className="w-full py-2 text-[11px] text-white/30 hover:text-primary transition-colors flex items-center justify-center gap-1"
-                >
-                  {moreCount > 0 ? `+${moreCount} more items — tap to expand` : "Tap to expand full list"}
-                </button>
-              )}
+              {/* TOTAL ITEMS at bottom-left of card */}
+              <div className="flex items-center px-3 py-2 pl-10 border-t border-white/[0.06] mt-0.5">
+                <span className="text-[9px] font-bold text-white/35 tracking-widest uppercase">
+                  TOTAL ITEMS: {groceryItems.length}
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Buttons outside the card */}
+          {/* Action buttons */}
           <div className="flex gap-2 mt-2">
             <button
               onClick={clearCheckedGrocery}
@@ -360,6 +356,18 @@ export function ListPage() {
               ✓ {t("list_mark_all")}
             </button>
           </div>
+
+          {/* Tap to expand — centered below buttons */}
+          {groceryItems.length > 0 && (
+            <button
+              onClick={() => setExpanded(true)}
+              className="w-full mt-1.5 py-2 text-[11px] text-white/30 hover:text-primary transition-colors flex items-center justify-center gap-1.5"
+            >
+              <ChevronDown className="w-3 h-3" />
+              {moreCount > 0 ? `+${moreCount} more — tap to expand` : "Tap to expand full list"}
+              <ChevronDown className="w-3 h-3" />
+            </button>
+          )}
         </div>
 
         {/* Estimated Total */}
