@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { 
   X, ChefHat, BarChart3, Star, Bell, 
-  Globe, Shield, HelpCircle, User, MessageSquare
+  Globe, Shield, HelpCircle, User, Leaf
 } from "lucide-react";
 import { useLocalStore } from "@/hooks/use-local-store";
 
@@ -16,7 +16,6 @@ export function Sidebar() {
   };
 
   const menuItems = [
-    { icon: MessageSquare, label: "AI Chat", path: "/chat", color: "text-primary" },
     { icon: ChefHat, label: "Foody", path: "/foody", badge: "NEW", color: "text-orange-400" },
     { icon: BarChart3, label: "Annual Report", path: "/annual", color: "text-blue-400" },
     { icon: Star, label: "Subscription", path: "/subscription", color: "text-yellow-400" },
@@ -36,80 +35,65 @@ export function Sidebar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 w-full max-w-[430px] mx-auto"
           />
 
-          {/* Sidebar */}
+          {/* Drawer */}
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed top-0 right-0 bottom-0 w-[80%] max-w-[340px] bg-[#102a24] z-50 border-l border-white/10 shadow-2xl flex flex-col"
-            // Ensure it aligns with mobile container if on desktop
-            style={{ right: 'max(0px, calc(50% - 215px))' }} 
+            transition={{ type: "spring", damping: 28, stiffness: 280 }}
+            className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-[#0d1f17] border-l border-white/8 flex flex-col shadow-2xl"
+            style={{ maxWidth: "85vw" }}
           >
-            <div className="p-6 pb-8 border-b border-white/10 bg-card/50 relative overflow-hidden">
-              <div className="absolute -right-10 -top-10 w-32 h-32 bg-primary/20 blur-3xl rounded-full" />
-              
-              <button 
-                onClick={() => setSidebarOpen(false)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="flex items-center gap-1 mb-6">
-                <h2 className="text-xl font-display font-bold text-white">Fresh</h2>
-                <h2 className="text-xl font-display font-bold text-primary">Check</h2>
-                <Leaf className="w-5 h-5 text-primary fill-primary/20 ml-1" />
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-blue-500 p-[2px]">
-                  <div className="w-full h-full rounded-full bg-card border-2 border-transparent flex items-center justify-center text-lg">
-                    👋
-                  </div>
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 pt-14 pb-5 border-b border-white/8">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center">
+                  <Leaf className="w-4 h-4 text-primary fill-primary/30" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Welcome back,</p>
-                  <p className="text-lg font-bold text-white">שלום, בנמיר</p>
+                  <p className="text-sm font-bold text-white leading-none">Fresh Check</p>
+                  <p className="text-[10px] text-white/40 mt-0.5">Smart Food Manager</p>
                 </div>
               </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto py-4 px-3 hide-scrollbar">
-              <div className="space-y-1">
-                {menuItems.map((item, i) => (
-                  <button
-                    key={i}
-                    onClick={() => handleNav(item.path)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors group text-left"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className={`w-8 h-8 rounded-lg bg-black/40 flex items-center justify-center ${item.color}`}>
-                        <item.icon className="w-4 h-4" />
-                      </div>
-                      <span className="font-medium text-white/90 group-hover:text-white">{item.label}</span>
-                    </div>
-                    {item.badge && (
-                      <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold tracking-wider">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-4 border-t border-white/10">
-              <button className="w-full flex items-center gap-4 p-3 rounded-xl hover:bg-destructive/10 text-destructive/80 hover:text-destructive transition-colors group">
-                <div className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center group-hover:bg-destructive/20">
-                  <LogOut className="w-4 h-4" />
-                </div>
-                <span className="font-medium">Log Out</span>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/8 flex items-center justify-center hover:bg-white/15 transition-colors"
+              >
+                <X className="w-4 h-4 text-white/60" />
               </button>
+            </div>
+
+            {/* Menu items */}
+            <div className="flex-1 overflow-y-auto py-3 hide-scrollbar">
+              {menuItems.map((item) => (
+                <button
+                  key={item.label}
+                  onClick={() => handleNav(item.path)}
+                  className="w-full flex items-center gap-3.5 px-5 py-3.5 hover:bg-white/5 active:bg-white/8 transition-colors text-left group"
+                >
+                  <div className={`w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors ${item.color}`}>
+                    <item.icon className="w-4 h-4" />
+                  </div>
+                  <span className="text-sm font-medium text-white/80 group-hover:text-white transition-colors flex-1">
+                    {item.label}
+                  </span>
+                  {(item as any).badge && (
+                    <span className="text-[9px] font-bold bg-primary text-black px-1.5 py-0.5 rounded-full">
+                      {(item as any).badge}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 py-5 border-t border-white/8">
+              <p className="text-[11px] text-white/25 text-center">Fresh Check v1.0 · Made with 💚</p>
             </div>
           </motion.div>
         </>

@@ -22,7 +22,6 @@ export function Header({ title }: { title?: string }) {
           </button>
         )}
       </div>
-
       <button
         onClick={() => setSidebarOpen(true)}
         className="w-9 h-9 rounded-full bg-card border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors flex-shrink-0"
