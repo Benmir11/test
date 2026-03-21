@@ -1,8 +1,10 @@
 import { Menu, Leaf } from "lucide-react";
 import { useLocalStore } from "@/hooks/use-local-store";
+import { useLocation } from "wouter";
 
 export function Header({ title }: { title?: string }) {
   const setSidebarOpen = useLocalStore(state => state.setSidebarOpen);
+  const [, setLocation] = useLocation();
 
   return (
     <header className="px-5 py-3 flex items-center justify-between z-20 sticky top-0 bg-background/90 backdrop-blur-xl border-b border-white/5">
@@ -10,11 +12,14 @@ export function Header({ title }: { title?: string }) {
         {title ? (
           <span className="text-xl font-bold text-white tracking-tight">{title}</span>
         ) : (
-          <div className="flex items-center gap-0.5 leading-none">
+          <button
+            onClick={() => setLocation("/onboarding")}
+            className="flex items-center gap-0.5 leading-none active:opacity-70 transition-opacity"
+          >
             <span className="text-[22px] font-extrabold text-white tracking-tight leading-none">Fresh</span>
             <span className="text-[22px] font-extrabold text-primary tracking-tight leading-none ml-1.5">Check</span>
             <Leaf className="w-5 h-5 text-primary fill-primary/30 ml-1.5 -mt-0.5" />
-          </div>
+          </button>
         )}
       </div>
       <button
