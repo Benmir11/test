@@ -3,7 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { MobileContainer } from "@/components/layout/MobileContainer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { Camera, ChevronLeft, Mic, Receipt, ScanLine, Send } from "lucide-react";
+import { Camera, ChevronLeft, Clock, ImageIcon, Mic, Receipt, ScanLine, Send, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -132,6 +132,8 @@ function renderText(text: string) {
 export function ChatPage() {
   const { addStorageItem, addGroceryItem, groceryItems, storageItems, removeStorageItem } = useLocalStore();
   const [view, setView] = useState<"chat" | "scan">("chat");
+  const [scanMode, setScanMode] = useState<"expiry" | "receipt">("expiry");
+  const [flashOn, setFlashOn] = useState(false);
   const [conv, setConv] = useState<ConvState>({ step: "idle" });
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -454,23 +456,25 @@ export function ChatPage() {
       <input ref={expiryInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleExpiryFile} />
       <input ref={receiptInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleReceiptFile} />
 
-      {/* Tab toggle */}
-      <div className="px-4 py-2 bg-background z-20 flex-shrink-0">
-        <div className="flex bg-card rounded-full p-1 border border-white/5">
-          <button
-            onClick={() => setView("chat")}
-            className={`flex-1 py-2 rounded-full text-sm font-bold transition-all ${view === "chat" ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground"}`}
-          >
-            Chatbot
-          </button>
-          <button
-            onClick={() => setView("scan")}
-            className={`flex-1 py-2 rounded-full text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${view === "scan" ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground"}`}
-          >
-            <ScanLine className="w-4 h-4" /> Scan Data
-          </button>
+      {/* Tab toggle — hidden when scan is open */}
+      {view === "chat" && (
+        <div className="px-4 py-2 bg-background z-20 flex-shrink-0">
+          <div className="flex bg-card rounded-full p-1 border border-white/5">
+            <button
+              onClick={() => setView("chat")}
+              className={`flex-1 py-2 rounded-full text-sm font-bold transition-all ${view === "chat" ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground"}`}
+            >
+              Chatbot
+            </button>
+            <button
+              onClick={() => setView("scan")}
+              className={`flex-1 py-2 rounded-full text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${view === "scan" ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground"}`}
+            >
+              <ScanLine className="w-4 h-4" /> Scan Data
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <main className="flex-1 flex flex-col overflow-hidden relative">
         <AnimatePresence mode="wait">
@@ -602,67 +606,125 @@ export function ChatPage() {
           {view === "scan" && (
             <motion.div
               key="scan"
-              initial={{ opacity: 0, x: 16 }}
+              initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 16 }}
-              className="flex-1 flex flex-col bg-black relative pb-24"
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.22 }}
+              className="flex-1 flex flex-col overflow-hidden"
+              style={{ background: "#0b1a13" }}
             >
-              <img
-                src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=800&h=1200&fit=crop"
-                className="absolute inset-0 w-full h-full object-cover opacity-40"
-                alt="camera view"
-              />
-
-              {/* Back button → Chat */}
-              <button
-                onClick={() => setView("chat")}
-                className="absolute top-4 left-4 z-30 flex items-center gap-1 bg-black/55 backdrop-blur-sm rounded-full px-3 py-2 text-white/90 text-[13px] font-semibold border border-white/15 active:scale-95 transition-all"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Chat
-              </button>
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-60 h-44 border border-primary/30 relative">
-                  <div className="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-[3px] border-l-[3px] border-primary" />
-                  <div className="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-[3px] border-r-[3px] border-primary" />
-                  <div className="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-[3px] border-l-[3px] border-primary" />
-                  <div className="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-[3px] border-r-[3px] border-primary" />
-                  <motion.div
-                    animate={{ top: ["0%", "100%", "0%"] }}
-                    transition={{ repeat: Infinity, duration: 2.5, ease: "linear" }}
-                    className="absolute left-0 right-0 h-0.5 bg-primary shadow-[0_0_12px_rgba(44,182,138,0.9)]"
-                  />
-                </div>
-              </div>
-              <div className="absolute top-6 left-0 right-0 flex justify-center pointer-events-none">
-                <div className="bg-black/60 backdrop-blur-sm rounded-full px-4 py-1.5 text-xs font-semibold text-white/80 border border-white/10">
-                  Point camera at product or receipt
-                </div>
-              </div>
-              <div className="absolute bottom-24 left-4 right-4 flex gap-3">
+              {/* ── Scan header ── */}
+              <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0">
                 <button
-                  onClick={handleScanExpiry}
-                  className="flex-1 bg-card/90 backdrop-blur-xl border border-primary/30 rounded-2xl p-4 flex flex-col items-center gap-2 active:scale-95 transition-transform shadow-xl"
+                  onClick={() => setView("chat")}
+                  className="w-9 h-9 rounded-full bg-white/8 border border-white/10 flex items-center justify-center active:scale-90 transition-all"
                 >
-                  <div className="w-12 h-12 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center">
-                    <ScanLine className="w-6 h-6 text-primary" />
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm font-bold text-white">Scan Expiry</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">Read expiry date</p>
-                  </div>
+                  <ChevronLeft className="w-5 h-5 text-white/80" />
+                </button>
+                <span className="text-white font-bold text-[18px]" style={{ fontFamily: "'Syne', sans-serif" }}>Scan</span>
+                <button className="w-9 h-9 rounded-full bg-white/8 border border-white/10 flex items-center justify-center active:scale-90 transition-all">
+                  <Clock className="w-4 h-4 text-white/60" />
+                </button>
+              </div>
+
+              {/* ── Mode tabs ── */}
+              <div className="flex mx-4 mb-4 bg-white/5 rounded-xl p-1 gap-1 flex-shrink-0 border border-white/8">
+                <button
+                  onClick={() => setScanMode("expiry")}
+                  className={`flex-1 py-2.5 rounded-[9px] text-[14px] font-bold transition-all ${
+                    scanMode === "expiry"
+                      ? "bg-primary text-[#0a1a0e] shadow-md"
+                      : "text-white/40 hover:text-white/70"
+                  }`}
+                >
+                  Scan Expiry
                 </button>
                 <button
-                  onClick={handleScanReceipt}
-                  className="flex-1 bg-card/90 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex flex-col items-center gap-2 active:scale-95 transition-transform shadow-xl"
+                  onClick={() => setScanMode("receipt")}
+                  className={`flex-1 py-2.5 rounded-[9px] text-[14px] font-bold transition-all ${
+                    scanMode === "receipt"
+                      ? "bg-primary text-[#0a1a0e] shadow-md"
+                      : "text-white/40 hover:text-white/70"
+                  }`}
                 >
-                  <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
-                    <Receipt className="w-6 h-6 text-white/80" />
+                  Scan Receipt
+                </button>
+              </div>
+
+              {/* ── Hint pill ── */}
+              <div className="flex justify-center mb-6 flex-shrink-0">
+                <div className="bg-[#1a2e20] border border-white/10 rounded-full px-5 py-2 text-[13px] font-semibold text-white/80">
+                  {scanMode === "expiry" ? "Point at expiry date" : "Point camera at receipt"}
+                </div>
+              </div>
+
+              {/* ── Viewfinder ── */}
+              <div className="flex-1 flex items-center justify-center px-8">
+                <div className="relative w-full" style={{ aspectRatio: "4/3", maxHeight: 260 }}>
+                  {/* Dim camera background */}
+                  <div className="absolute inset-0 rounded-2xl overflow-hidden" style={{ background: "radial-gradient(ellipse at 40% 50%, rgba(30,80,50,0.35) 0%, rgba(10,20,14,0.9) 70%)" }} />
+
+                  {/* Corner brackets */}
+                  <div className="absolute inset-0">
+                    <div className="absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] border-primary rounded-tl-sm" />
+                    <div className="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] border-primary rounded-tr-sm" />
+                    <div className="absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] border-primary rounded-bl-sm" />
+                    <div className="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] border-primary rounded-br-sm" />
                   </div>
-                  <div className="text-center">
-                    <p className="text-sm font-bold text-white">Scan Receipt</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">Upload receipt photo</p>
-                  </div>
+
+                  {/* Scanning line */}
+                  <motion.div
+                    animate={{ top: ["2%", "96%", "2%"] }}
+                    transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
+                    className="absolute left-0 right-0 h-[2px] pointer-events-none"
+                    style={{
+                      background: "linear-gradient(to right, transparent, #2dff7a, transparent)",
+                      boxShadow: "0 0 14px 3px rgba(45,255,122,0.6)",
+                    }}
+                  />
+
+                  {/* Subtle grid pattern inside viewfinder */}
+                  <div className="absolute inset-0 opacity-10 pointer-events-none" style={{
+                    backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(45,255,122,0.3) 19px, rgba(45,255,122,0.3) 20px), repeating-linear-gradient(90deg, transparent, transparent 19px, rgba(45,255,122,0.3) 19px, rgba(45,255,122,0.3) 20px)",
+                  }} />
+                </div>
+              </div>
+
+              {/* ── Hint text ── */}
+              <div className="text-center py-4 flex-shrink-0">
+                <p className="text-[12px] text-white/30 tracking-wide">Hold steady · Good lighting helps</p>
+              </div>
+
+              {/* ── Bottom action bar ── */}
+              <div className="flex items-center gap-3 px-5 pb-32 flex-shrink-0">
+                {/* Gallery / image picker */}
+                <button
+                  onClick={scanMode === "expiry" ? handleScanExpiry : handleScanReceipt}
+                  className="w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-white/8 border border-white/12 flex items-center justify-center flex-shrink-0 active:scale-90 transition-all"
+                >
+                  <ImageIcon className="w-5 h-5 text-white/60" />
+                </button>
+
+                {/* Main CTA button */}
+                <button
+                  onClick={scanMode === "expiry" ? handleScanExpiry : handleScanReceipt}
+                  className="flex-1 h-[52px] rounded-2xl font-bold text-[16px] text-[#0a1a0e] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform shadow-lg"
+                  style={{ background: "#2dff7a", boxShadow: "0 4px 20px rgba(45,255,122,0.4)", fontFamily: "'Syne', sans-serif" }}
+                >
+                  <ScanLine className="w-5 h-5" />
+                  {scanMode === "expiry" ? "Scan Expiry" : "Scan Receipt"}
+                </button>
+
+                {/* Flash toggle */}
+                <button
+                  onClick={() => setFlashOn(v => !v)}
+                  className={`w-[52px] h-[52px] rounded-2xl border flex items-center justify-center flex-shrink-0 active:scale-90 transition-all ${
+                    flashOn
+                      ? "bg-yellow-400/20 border-yellow-400/50 text-yellow-400"
+                      : "bg-white/8 border-white/12 text-white/60"
+                  }`}
+                >
+                  <Zap className="w-5 h-5" />
                 </button>
               </div>
             </motion.div>
