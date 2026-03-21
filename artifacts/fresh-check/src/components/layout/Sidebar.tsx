@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { 
   X, ChefHat, BarChart3, Star, Bell, 
-  Globe, Shield, HelpCircle, User, LogOut, Leaf
+  Globe, Shield, HelpCircle, User, MessageSquare
 } from "lucide-react";
 import { useLocalStore } from "@/hooks/use-local-store";
 
@@ -16,6 +16,7 @@ export function Sidebar() {
   };
 
   const menuItems = [
+    { icon: MessageSquare, label: "AI Chat", path: "/chat", color: "text-primary" },
     { icon: ChefHat, label: "Foody", path: "/foody", badge: "NEW", color: "text-orange-400" },
     { icon: BarChart3, label: "Annual Report", path: "/annual", color: "text-blue-400" },
     { icon: Star, label: "Subscription", path: "/subscription", color: "text-yellow-400" },

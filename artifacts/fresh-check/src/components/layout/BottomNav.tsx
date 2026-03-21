@@ -1,5 +1,5 @@
 import { useLocation, Link } from "wouter";
-import { ListTodo, PackageSearch, Receipt, History, MessageSquare, Leaf } from "lucide-react";
+import { ListTodo, PackageSearch, Receipt, History, MessageSquare, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
@@ -9,7 +9,7 @@ export function BottomNav() {
   const navItems = [
     { path: "/", icon: ListTodo, label: "List" },
     { path: "/storage", icon: PackageSearch, label: "Storage" },
-    { path: "/chat", icon: MessageSquare, label: "Chat", isCenter: true },
+    { path: "/scan", icon: ScanLine, label: "Scan", isCenter: true },
     { path: "/receipts", icon: Receipt, label: "Receipts" },
     { path: "/history", icon: History, label: "History" },
   ];
@@ -26,12 +26,20 @@ export function BottomNav() {
             return (
               <div key={item.path} className="relative -top-4 px-1">
                 <Link href={item.path} className="block">
-                  <div className="w-[46px] h-[46px] rounded-full bg-primary flex items-center justify-center shadow-[0_4px_20px_rgba(44,182,138,0.45)] active:scale-95 transition-transform relative overflow-hidden">
+                  <div className={cn(
+                    "w-[46px] h-[46px] rounded-full flex items-center justify-center active:scale-95 transition-transform relative overflow-hidden",
+                    isActive
+                      ? "bg-primary shadow-[0_4px_20px_rgba(44,182,138,0.55)]"
+                      : "bg-primary shadow-[0_4px_20px_rgba(44,182,138,0.35)]"
+                  )}>
                     <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent" />
-                    <Leaf className="w-5 h-5 text-[#061a12] fill-[#061a12] relative z-10" />
+                    <ScanLine className="w-5 h-5 text-[#061a12] relative z-10" strokeWidth={2.5} />
                   </div>
-                  <span className={cn("block text-center text-[9px] font-medium mt-0.5 transition-colors", isActive ? "text-primary" : "text-muted-foreground")}>
-                    Chat
+                  <span className={cn(
+                    "block text-center text-[9px] font-medium mt-0.5 transition-colors",
+                    isActive ? "text-primary" : "text-muted-foreground"
+                  )}>
+                    Scan
                   </span>
                 </Link>
               </div>
@@ -50,8 +58,14 @@ export function BottomNav() {
                     transition={{ duration: 0.25 }}
                   />
                 )}
-                <item.icon className={cn("w-[18px] h-[18px] transition-colors duration-200", isActive ? "text-primary" : "text-muted-foreground")} />
-                <span className={cn("text-[9px] font-medium transition-colors duration-200", isActive ? "text-primary" : "text-muted-foreground")}>
+                <item.icon className={cn(
+                  "w-[18px] h-[18px] transition-colors duration-200",
+                  isActive ? "text-primary" : "text-muted-foreground"
+                )} />
+                <span className={cn(
+                  "text-[9px] font-medium transition-colors duration-200",
+                  isActive ? "text-primary" : "text-muted-foreground"
+                )}>
                   {item.label}
                 </span>
               </div>
