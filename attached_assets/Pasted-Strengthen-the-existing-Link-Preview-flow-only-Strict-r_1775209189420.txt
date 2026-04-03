@@ -1,0 +1,118 @@
+Strengthen the existing Link Preview flow only.
+
+Strict rules:
+- Do NOT modify AUTHGATE
+- Do NOT modify onboarding
+- Do NOT modify auth flow
+- Do NOT modify Supabase or backend logic
+- Do NOT redesign the product
+- Keep the current palette, layout style, typography, spacing, and visual language
+- Reuse existing components where possible
+- Use mock data only
+- Keep routing stable
+- Do not change unrelated files
+
+Goal:
+Upgrade the Link Preview experience so it feels like a real product flow after clicking "Analyze Preview".
+
+Improve these Link Preview screens/routes:
+
+1. /preview
+Enhance the input screen slightly:
+- keep current structure
+- improve helper text clarity
+- make "See Example" actually useful
+- keep it minimal
+
+2. /preview/loading
+Upgrade the loading state:
+- make it feel like a live analysis flow
+- show progressive checklist items:
+  - Fetching page
+  - Reading Open Graph tags
+  - Checking title and description
+  - Checking preview image
+  - Comparing platform previews
+  - Generating recommendations
+- keep the UI polished and lightweight
+
+3. /preview/success
+This is the highest priority screen.
+Build a polished result screen with:
+- analyzed URL header
+- status badge: "Healthy Preview"
+- preview snapshot card with image, title, description, domain
+- platform preview cards for WhatsApp, LinkedIn, X/Twitter, Facebook
+- quality analysis section with clear pass indicators for:
+  - title length
+  - description quality
+  - image presence
+  - image ratio
+  - metadata completeness
+- suggested improvements section, even if minor
+- action buttons:
+  - Check Another Link
+  - Save Result
+  - Create Automation
+
+4. /preview/partial
+Build a strong partial-success state:
+- warning badge: "Needs Improvement"
+- short summary explaining that some metadata was found but important parts are weak or missing
+- issue list with examples like:
+  - missing og:image
+  - weak description
+  - title too long
+  - inconsistent platform rendering
+- prioritized suggested fixes
+- CTAs:
+  - View Fix Suggestions
+  - Create Monitoring
+  - Check Another Link
+
+5. Error states
+Improve:
+- /preview/error-invalid
+- /preview/error-metadata
+- /preview/error-timeout
+
+Requirements:
+- each error state should feel intentional and product-quality
+- each should have a distinct title, explanation, and recovery path
+- include:
+  - Try Again
+  - Check Another Link
+- avoid generic error styling
+
+6. Example behavior
+Make "See Example" on /preview navigate to a realistic mock success or partial result flow.
+
+7. Mock content quality
+Use realistic mock metadata:
+- believable titles
+- believable descriptions
+- real-looking domains
+- realistic preview images
+- meaningful quality notes and recommendations
+
+8. Reusable UI
+If needed, add small reusable components only for Link Preview:
+- preview result card
+- platform preview card
+- quality check row
+- issue list
+- recommendation card
+- status badge
+
+Acceptance criteria:
+- Link Preview now feels like a complete product flow
+- success, partial, loading, and error states are all polished
+- the visual style matches the current app
+- AUTHGATE, onboarding, auth, and Supabase remain unchanged
+
+At the end, provide:
+1. files changed
+2. files added
+3. routes used
+4. what mock data was added
+5. confirmation that AUTHGATE, onboarding, auth, and Supabase were not changed
