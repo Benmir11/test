@@ -2,7 +2,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { 
   X, ChefHat, BarChart3, Star, Bell, 
-  Globe, Shield, HelpCircle, User, Leaf
+  Globe, Shield, HelpCircle, User, Leaf,
+  Link2, Zap
 } from "lucide-react";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -20,6 +21,8 @@ export function Sidebar() {
   const menuItems = [
     { icon: ChefHat, label: t("sidebar_foody"),         path: "/foody",         badge: "NEW", color: "text-orange-400" },
     { icon: BarChart3, label: t("sidebar_annual"),       path: "/annual",        color: "text-blue-400" },
+    { icon: Link2, label: "Preview Tools",               path: "/preview",       color: "text-cyan-400" },
+    { icon: Zap, label: "Automations",                   path: "/automations",   color: "text-amber-400" },
     { icon: Star, label: t("sidebar_subscription"),      path: "/subscription",  color: "text-yellow-400" },
     { icon: Bell, label: t("sidebar_notifications"),     path: "/notifications", color: "text-purple-400" },
     { icon: Globe, label: t("sidebar_language"),         path: "/language",      color: "text-green-400" },
