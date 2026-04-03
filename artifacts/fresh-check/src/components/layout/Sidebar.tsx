@@ -3,19 +3,27 @@ import { useLocation } from "wouter";
 import { 
   X, ChefHat, BarChart3, Star, Bell, 
   Globe, Shield, HelpCircle, User, Leaf,
-  Link2, Zap
+  Link2, Zap, LogOut
 } from "lucide-react";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function Sidebar() {
   const { isSidebarOpen, setSidebarOpen } = useLocalStore();
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
+  const { signOut, user } = useAuth();
 
   const handleNav = (path: string) => {
     setSidebarOpen(false);
     if (path && path !== "#") setLocation(path);
+  };
+
+  const handleSignOut = async () => {
+    setSidebarOpen(false);
+    await signOut();
+    setLocation("/login");
   };
 
   const menuItems = [
@@ -62,7 +70,9 @@ export function Sidebar() {
                 </div>
                 <div>
                   <p className="text-sm font-bold text-white leading-none">Fresh Check</p>
-                  <p className="text-[10px] text-white/40 mt-0.5">Smart Food Manager</p>
+                  {user?.email && (
+                    <p className="text-[10px] text-white/35 mt-0.5 truncate max-w-[140px]">{user.email}</p>
+                  )}
                 </div>
               </div>
               <button
@@ -96,9 +106,16 @@ export function Sidebar() {
               ))}
             </div>
 
-            {/* Footer */}
-            <div className="px-5 py-5 border-t border-white/8">
-              <p className="text-[11px] text-white/25 text-center">Fresh Check v1.0 · Made with 💚</p>
+            {/* Footer — sign out */}
+            <div className="px-5 py-4 border-t border-white/8 space-y-3">
+              <button
+                onClick={handleSignOut}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/8 hover:border-red-500/20 transition-colors group"
+              >
+                <LogOut className="w-4 h-4 text-white/35 group-hover:text-red-400 transition-colors" />
+                <span className="text-sm font-medium text-white/45 group-hover:text-red-400 transition-colors">Sign Out</span>
+              </button>
+              <p className="text-[11px] text-white/20 text-center">Fresh Check v1.0 · Made with 💚</p>
             </div>
           </motion.div>
         </>
