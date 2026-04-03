@@ -21,7 +21,6 @@ import { AnnualStatsPage } from "./pages/AnnualStats";
 import { OnboardingPage } from "./pages/Onboarding";
 import { LanguagePage } from "./pages/Language";
 import NotFound from "./pages/not-found";
-import { AuthGate } from "./components/AuthGate";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -72,14 +71,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <LanguageProvider>
-          <AuthGate>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <OnboardingGuard />
-              <Router />
-              <BottomNavGuard />
-            </WouterRouter>
-            <Toaster />
-          </AuthGate>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <OnboardingGuard />
+            <Router />
+            <BottomNavGuard />
+          </WouterRouter>
+          <Toaster />
         </LanguageProvider>
       </TooltipProvider>
     </QueryClientProvider>
