@@ -1,0 +1,189 @@
+Build new frontend-only screens for my existing app.
+
+Strict rules:
+- Do NOT modify AUTHGATE in any way
+- Do NOT modify authentication flow
+- Do NOT protect or unprotect routes
+- Do NOT change onboarding behavior
+- Do NOT change Supabase files, environment variables, or data logic
+- Do NOT refactor unrelated files
+- Do NOT redesign the app
+- Do NOT change the current palette, typography, spacing system, or visual language
+- Do NOT replace existing layout patterns
+- Do NOT remove existing screens
+- Do NOT rename existing core components unless absolutely required for compilation
+- Do NOT make backend calls
+- Do NOT add real API integrations
+- Use mock data only
+- Keep all changes minimal and scoped only to the new screens/components/routes required below
+
+Primary goal:
+Add a complete mock frontend flow for Link Preview result screens and basic Automations management screens, while preserving the current product style.
+
+Scope:
+Only add the minimum files, components, and routes needed for these new screens.
+
+Build these screens:
+
+1. Link Input Screen
+Route: /preview
+Requirements:
+- URL input field
+- Primary CTA: "Analyze Preview"
+- Secondary helper action: "See Example"
+- Small helper text explaining metadata analysis, preview quality, and platform compatibility
+- Optional example URLs
+- Must feel consistent with the existing app
+
+2. Loading Screen
+Route: /preview/loading
+Requirements:
+- Loading indicator
+- Headline: "Analyzing your link preview"
+- Supporting text
+- Checklist/progress items for:
+  - Open Graph tags
+  - Title
+  - Description
+  - Image
+  - Platform previews
+
+3. Success Result Screen
+Route: /preview/success
+Requirements:
+- Header with analyzed URL and status badge "Healthy Preview"
+- Preview snapshot card with image, title, description, domain
+- Platform preview section for WhatsApp, LinkedIn, X/Twitter, Facebook
+- Quality analysis section:
+  - title length
+  - description quality
+  - image presence
+  - image ratio
+  - metadata completeness
+- Suggested fixes section
+- Action buttons:
+  - Check Another Link
+  - Save Result
+  - Create Automation
+
+4. Partial Success Screen
+Route: /preview/partial
+Requirements:
+- Warning-style state using existing design language
+- Badge like "Needs Improvement"
+- Summary text explaining partial metadata quality
+- Problems list:
+  - missing og:image
+  - weak description
+  - inconsistent platform preview
+- Suggested fixes
+- CTAs:
+  - View Fix Suggestions
+  - Create Monitoring
+
+5. Error Screens
+Routes:
+- /preview/error-invalid
+- /preview/error-metadata
+- /preview/error-timeout
+
+Requirements:
+Create 3 distinct polished error views:
+- Invalid URL
+- No metadata found
+- Fetch failed / timeout
+
+Each error screen must include:
+- clear title
+- short explanation
+- primary CTA: "Try Again"
+- secondary CTA: "Check Another Link"
+
+6. Automations List Screen
+Route: /automations
+Requirements:
+- Page title and short description
+- Cards or rows for:
+  - Abandoned Onboarding
+  - First Success Follow-up
+  - Broken Preview Alert
+  - Retry Failed Preview
+  - Missing Metadata Alert
+- Each item shows:
+  - name
+  - trigger
+  - action
+  - status (Active / Paused)
+  - last run
+- CTA: "Create Automation"
+
+7. Create Automation Screen
+Route: /automations/new
+Requirements:
+- Form fields:
+  - Trigger
+  - Condition
+  - Action
+  - Channel
+  - Delay
+- Small live summary block:
+  "When [trigger], if [condition], then [action] via [channel]"
+- CTA: "Save Automation"
+
+8. Optional Automation Detail Screen
+Only if easy and low-risk.
+Route: /automations/:id
+Requirements:
+- name
+- status
+- trigger
+- condition
+- action
+- channel
+- recent runs
+- edit/pause actions
+
+Implementation rules:
+- Reuse existing UI components wherever possible
+- Create small reusable components only if needed
+- Keep code modular and clean
+- Put mock data in dedicated mock data files
+- Add only the minimum routes required
+- Preserve all current app behavior
+- Preserve onboarding flow exactly as-is
+- Preserve AUTHGATE exactly as-is
+- Preserve existing root structure exactly as-is
+
+Suggested reusable components:
+- status badge
+- preview card
+- issue list
+- suggestion card
+- automation card
+
+Mock data requirements:
+- realistic sample URLs
+- sample metadata
+- sample preview image URLs
+- sample automation statuses and timestamps
+
+Acceptance criteria:
+- Existing app still works
+- Onboarding behavior is unchanged
+- AUTHGATE is unchanged
+- No auth logic changed
+- No Supabase logic changed
+- New screens are accessible through the added routes
+- All new screens use mock data only
+- Visual style matches the current app
+
+At the end, provide a short summary with:
+1. files added
+2. files changed
+3. routes added
+4. where mock data lives
+5. explicit confirmation that AUTHGATE, onboarding, and Supabase were not changed
+
+Before making changes:
+First inspect the current routing/layout structure and preserve it.
+If a change would affect AUTHGATE, onboarding, or auth flow, do not make that change.
