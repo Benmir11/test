@@ -209,38 +209,38 @@ export function ListPage() {
 
         {/* ── Notebook card ── */}
         <div className="mt-3">
-          <div className="relative bg-[#111a17] rounded-2xl border border-white/10 shadow-xl overflow-hidden">
+          <div className="relative bg-[#fdf9ef] rounded-2xl border border-amber-200/60 shadow-xl overflow-hidden">
 
             {/* Red left margin background strip */}
-            <div className="absolute top-0 bottom-0 left-0 w-9 bg-red-900/25 pointer-events-none z-10" />
+            <div className="absolute top-0 bottom-0 left-0 w-9 bg-red-100/80 pointer-events-none z-10" />
             {/* Margin divider line */}
-            <div className="absolute top-0 bottom-0 left-9 w-[1.5px] bg-red-500/55 pointer-events-none z-10" />
+            <div className="absolute top-0 bottom-0 left-9 w-[2px] bg-red-400/70 pointer-events-none z-10" />
 
-            {/* Horizontal ruled lines */}
+            {/* Horizontal ruled lines — blue notebook style */}
             <div className="absolute inset-0 pointer-events-none" style={{
-              backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 26px, rgba(255,255,255,0.05) 26px, rgba(255,255,255,0.05) 27px)",
+              backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 26px, rgba(100,149,237,0.30) 26px, rgba(100,149,237,0.30) 27px)",
               backgroundPosition: "0 48px",
             }} />
 
             {/* Header row: [✏️] [title centered] [💡] */}
-            <div className="flex items-center gap-2 px-3 pt-3 pb-2.5 border-b border-white/10 relative z-20">
+            <div className="flex items-center gap-2 px-3 pt-3 pb-2.5 border-b border-blue-200/60 relative z-20">
               <button
                 onClick={() => { setShowAddInput(v => !v); setNewItemName(""); }}
                 className={cn(
-                  "w-9 h-9 rounded-xl bg-white/10 border border-white/18 flex items-center justify-center text-lg flex-shrink-0 transition-all active:scale-90 hover:bg-white/18 shadow-sm",
-                  showAddInput && "bg-primary/15 border-primary/40 rotate-[-8deg]"
+                  "w-9 h-9 rounded-xl bg-black/5 border border-black/10 flex items-center justify-center text-lg flex-shrink-0 transition-all active:scale-90 hover:bg-black/10 shadow-sm",
+                  showAddInput && "bg-red-100 border-red-300 rotate-[-8deg]"
                 )}
                 title="Add item"
               >
                 ✏️
               </button>
               <span
-                className="flex-1 text-center font-bold text-white"
+                className="flex-1 text-center font-bold text-red-600 uppercase tracking-wide"
                 style={{ fontFamily: "'Caveat', cursive", fontSize: "22px" }}
               >
                 {t("list_title")}
               </span>
-              <button className="w-9 h-9 rounded-xl bg-yellow-400/20 border border-yellow-400/45 flex items-center justify-center text-yellow-400 flex-shrink-0 active:scale-90 transition-all hover:bg-yellow-400/30 shadow-sm">
+              <button className="w-9 h-9 rounded-xl bg-yellow-400/20 border border-yellow-400/45 flex items-center justify-center text-yellow-600 flex-shrink-0 active:scale-90 transition-all hover:bg-yellow-400/30 shadow-sm">
                 <Lightbulb className="w-5 h-5" />
               </button>
             </div>
@@ -254,14 +254,14 @@ export function ListPage() {
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="overflow-hidden border-b border-white/10 relative z-20"
+                  className="overflow-hidden border-b border-blue-200/60 relative z-20"
                 >
                   <div className="flex items-center gap-2 px-3 py-2 pl-11">
                     <input
                       autoFocus
                       type="text" value={newItemName} onChange={e => setNewItemName(e.target.value)}
                       placeholder={t("list_add_placeholder")}
-                      className="flex-1 bg-transparent text-white placeholder:text-white/25 focus:outline-none"
+                      className="flex-1 bg-transparent text-gray-800 placeholder:text-gray-400 focus:outline-none"
                       style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}
                     />
                     <button type="submit" className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 shadow">
@@ -275,13 +275,13 @@ export function ListPage() {
             {/* 3-column item rows — 10 rows = 30 items */}
             <div className="relative z-10" style={{ minHeight: 320 }}>
               {groceryItems.length === 0 && (
-                <p className="text-center py-10 text-white/25 pl-9" style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}>
+                <p className="text-center py-10 text-gray-400 pl-9" style={{ fontFamily: "'Caveat', cursive", fontSize: "14px" }}>
                   List is empty 🛒
                 </p>
               )}
 
               {rows.map((row, ri) => (
-                <div key={ri} className="grid border-b border-white/[0.06]" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
+                <div key={ri} className="grid border-b border-blue-200/50" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
                   {row.map((item, ci) => (
                     <div
                       key={ci}
@@ -289,15 +289,15 @@ export function ListPage() {
                       className={cn(
                         "flex items-center gap-1 py-[4px] transition-colors select-none",
                         ci === 0 ? "pl-10 pr-1" : "px-1.5",
-                        ci < COLS - 1 && "border-r border-dashed border-white/10",
-                        item ? "cursor-pointer hover:bg-white/5 active:bg-white/10" : "pointer-events-none"
+                        ci < COLS - 1 && "border-r border-dashed border-blue-200/60",
+                        item ? "cursor-pointer hover:bg-black/5 active:bg-black/8" : "pointer-events-none"
                       )}
                     >
                       {item && (
                         <>
                           <div className={cn(
                             "w-[10px] h-[10px] rounded-[2px] border flex items-center justify-center flex-shrink-0 transition-all",
-                            item.checked ? "bg-primary border-primary" : "border-white/40 bg-transparent"
+                            item.checked ? "bg-primary border-primary" : "border-gray-400 bg-transparent"
                           )}>
                             {item.checked && (
                               <svg className="w-2 h-2 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={3}>
@@ -306,7 +306,7 @@ export function ListPage() {
                             )}
                           </div>
                           <span
-                            className={cn("leading-tight truncate transition-all", item.checked ? "line-through text-white/30" : "text-white/85")}
+                            className={cn("leading-tight truncate transition-all", item.checked ? "line-through text-gray-400" : "text-gray-800")}
                             style={{ fontFamily: "'Caveat', cursive", fontSize: "9px" }}
                           >
                             {item.name}
@@ -319,8 +319,8 @@ export function ListPage() {
               ))}
 
               {/* Card footer row 1: TOTAL ITEMS left */}
-              <div className="absolute bottom-8 left-0 right-0 px-3 pl-10 border-t border-white/[0.06] pt-1.5">
-                <span className="text-[9px] font-bold text-white/35 tracking-widest uppercase">
+              <div className="absolute bottom-8 left-0 right-0 px-3 pl-10 border-t border-blue-200/40 pt-1.5">
+                <span className="text-[9px] font-bold text-gray-500 tracking-widest uppercase">
                   TOTAL ITEMS: {groceryItems.length}
                 </span>
               </div>
@@ -328,7 +328,7 @@ export function ListPage() {
               {groceryItems.length > 0 && (
                 <button
                   onClick={() => setExpanded(true)}
-                  className="absolute bottom-0 left-0 right-0 py-1.5 flex items-center justify-center gap-1.5 text-[9px] text-white/30 hover:text-primary transition-colors border-t border-white/[0.04]"
+                  className="absolute bottom-0 left-0 right-0 py-1.5 flex items-center justify-center gap-1.5 text-[9px] text-gray-400 hover:text-red-500 transition-colors border-t border-blue-100/60"
                 >
                   <ChevronDown className="w-2.5 h-2.5" />
                   {moreCount > 0 ? `+${moreCount} more — tap to expand` : "Tap to expand full list"}
