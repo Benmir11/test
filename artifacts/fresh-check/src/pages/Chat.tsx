@@ -308,6 +308,13 @@ export function ChatPage() {
       return;
     }
 
+    // ── Scan / camera (switches UI view — keep deterministic) ─────────────
+    if (/scan|receipt|upload|photo|picture|camera/.test(tl)) {
+      setView("scan");
+      botReply("📷 Switching to Scan mode! Point your camera at a **product label** to read the expiry date, or at a **receipt** to save it.");
+      return;
+    }
+
     // ── Everything else → real AI ──────────────────────────────────────────
     sendToAI(t, messages);
   };
