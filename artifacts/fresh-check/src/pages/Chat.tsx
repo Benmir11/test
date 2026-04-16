@@ -130,7 +130,7 @@ function renderText(text: string) {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function ChatPage() {
-  const { addStorageItem, addGroceryItem, groceryItems, storageItems, removeStorageItem } = useLocalStore();
+  const { addStorageItem, addGroceryItem, groceryItems, storageItems, removeStorageItem, receipts } = useLocalStore();
   const [view, setView] = useState<"chat" | "scan">("chat");
   const [scanMode, setScanMode] = useState<"expiry" | "receipt">("expiry");
   const [flashOn, setFlashOn] = useState(false);
@@ -163,6 +163,14 @@ export function ChatPage() {
       .filter(i => i.location === "pantry")
       .map(i => ({ name: i.name, daysLeft: i.daysLeft }));
     const groceryList = groceryItems.map(i => ({ name: i.name, checked: i.checked }));
+    const receiptHistory = receipts.slice(0, 60).map(r => ({
+      date: r.date,
+      storeName: r.storeName,
+      totalPrice: r.totalPrice,
+      itemCount: r.itemCount ?? 0,
+      receiptNumber: r.receiptNumber,
+    }));
+    const today = new Date().toISOString().split("T")[0];
 
     const historyMsgs = priorMessages.slice(-12).map(m => ({
       role: m.sender === "user" ? "user" as const : "assistant" as const,
@@ -175,7 +183,7 @@ export function ChatPage() {
       const res = await fetch("/api/openai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: historyMsgs, context: { fridge, pantry, groceryList } }),
+        body: JSON.stringify({ messages: historyMsgs, context: { fridge, pantry, groceryList, receiptHistory, today } }),
       });
 
       if (!res.ok || !res.body) {
