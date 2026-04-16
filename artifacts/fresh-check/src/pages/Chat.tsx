@@ -207,6 +207,13 @@ export function ChatPage() {
                 prev.map(m => m.id === msgId ? { ...m, text: m.text + parsed.content } : m)
               );
               scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+            } else if (parsed.error) {
+              setMessages(prev =>
+                prev.map(m => m.id === msgId && m.text === ""
+                  ? { ...m, text: "Sorry, something went wrong. Please try again! 🌿" }
+                  : m
+                )
+              );
             }
           } catch { /* ignore parse errors */ }
         }

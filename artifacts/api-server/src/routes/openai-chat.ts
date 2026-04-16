@@ -3,34 +3,71 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router = Router();
 
+const MAX_MESSAGES = 20;
+const MAX_CONTEXT_ITEMS = 100;
+
 router.post("/openai/chat", async (req, res) => {
   try {
-    const { messages = [], context = {} } = req.body as {
-      messages: { role: "user" | "assistant"; content: string }[];
-      context: {
-        fridge?: { name: string; daysLeft?: number }[];
-        pantry?: { name: string; daysLeft?: number }[];
-        groceryList?: { name: string; checked?: boolean }[];
-      };
-    };
+    const body = req.body;
 
-    const fridgeList =
-      context.fridge && context.fridge.length > 0
-        ? context.fridge
-            .map((i) => `  - ${i.name}${i.daysLeft !== undefined ? ` (${i.daysLeft} days left)` : ""}`)
-            .join("\n")
+    if (!body || typeof body !== "object") {
+      res.status(400).json({ error: "Invalid request body" });
+      return;
+    }
+
+    const rawMessages: unknown = body.messages;
+    const rawContext: unknown = body.context;
+
+    if (rawMessages !== undefined && !Array.isArray(rawMessages)) {
+      res.status(400).json({ error: "messages must be an array" });
+      return;
+    }
+
+    const messages: { role: "user" | "assistant"; content: string }[] = (
+      Array.isArray(rawMessages) ? rawMessages : []
+    )
+      .filter(
+        (m): m is { role: "user" | "assistant"; content: string } =>
+          m !== null &&
+          typeof m === "object" &&
+          (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string",
+      )
+      .slice(-MAX_MESSAGES);
+
+    const ctx = rawContext && typeof rawContext === "object" ? (rawContext as Record<string, unknown>) : {};
+
+    const toNamedList = (arr: unknown): { name: string; daysLeft?: number }[] =>
+      Array.isArray(arr)
+        ? arr
+            .filter((i): i is { name: string } => i !== null && typeof i === "object" && typeof (i as Record<string, unknown>).name === "string")
+            .slice(0, MAX_CONTEXT_ITEMS)
+        : [];
+
+    const toCheckedList = (arr: unknown): { name: string; checked?: boolean }[] =>
+      Array.isArray(arr)
+        ? arr
+            .filter((i): i is { name: string } => i !== null && typeof i === "object" && typeof (i as Record<string, unknown>).name === "string")
+            .slice(0, MAX_CONTEXT_ITEMS)
+        : [];
+
+    const fridge = toNamedList(ctx.fridge);
+    const pantry = toNamedList(ctx.pantry);
+    const groceryList = toCheckedList(ctx.groceryList);
+
+    const fridgeStr =
+      fridge.length > 0
+        ? fridge.map((i) => `  - ${i.name}${i.daysLeft !== undefined ? ` (${i.daysLeft} days left)` : ""}`).join("\n")
         : "  (empty)";
 
-    const pantryList =
-      context.pantry && context.pantry.length > 0
-        ? context.pantry
-            .map((i) => `  - ${i.name}${i.daysLeft !== undefined ? ` (${i.daysLeft} days left)` : ""}`)
-            .join("\n")
+    const pantryStr =
+      pantry.length > 0
+        ? pantry.map((i) => `  - ${i.name}${i.daysLeft !== undefined ? ` (${i.daysLeft} days left)` : ""}`).join("\n")
         : "  (empty)";
 
-    const groceryList =
-      context.groceryList && context.groceryList.length > 0
-        ? context.groceryList.map((i) => `  - ${i.name}${i.checked ? " ✓" : ""}`).join("\n")
+    const groceryStr =
+      groceryList.length > 0
+        ? groceryList.map((i) => `  - ${i.name}${(i as { checked?: boolean }).checked ? " ✓" : ""}`).join("\n")
         : "  (empty)";
 
     const systemPrompt = `You are Foody AI, a friendly and helpful food management assistant built into the FreshCheck app.
@@ -40,13 +77,13 @@ You help users manage their fridge, pantry, and grocery list. You can answer que
 Here is the user's current food inventory:
 
 **Fridge:**
-${fridgeList}
+${fridgeStr}
 
 **Pantry:**
-${pantryList}
+${pantryStr}
 
 **Grocery List:**
-${groceryList}
+${groceryStr}
 
 Guidelines:
 - Be friendly, concise, and helpful.
@@ -55,7 +92,7 @@ Guidelines:
 - Warn about items expiring within 3 days.
 - Use emojis sparingly to keep the tone warm.
 - Keep responses focused and not too long.
-- If the user asks to add/remove items, explain that they should use the quick action buttons or type the command (the app will handle it), since you cannot modify their inventory directly.
+- If the user asks to add/remove items, explain that they should type a command like "Add milk to fridge" or "Remove eggs" since you cannot modify inventory directly.
 - Always respond in the same language the user is writing in.`;
 
     res.setHeader("Content-Type", "text/event-stream");
