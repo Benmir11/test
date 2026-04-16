@@ -138,6 +138,7 @@ export function ChatPage() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [started, setStarted] = useState(false);
+  const [isAiTyping, setIsAiTyping] = useState(false);
   const expiryInputRef = useRef<HTMLInputElement>(null);
   const receiptInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -152,6 +153,69 @@ export function ChatPage() {
     setTimeout(() => {
       pushMsg({ sender: "bot", text, suggestions });
     }, 420);
+  };
+
+  const sendToAI = async (userText: string, priorMessages: Msg[]) => {
+    const fridge = storageItems
+      .filter(i => i.location === "fridge")
+      .map(i => ({ name: i.name, daysLeft: i.daysLeft }));
+    const pantry = storageItems
+      .filter(i => i.location === "pantry")
+      .map(i => ({ name: i.name, daysLeft: i.daysLeft }));
+    const groceryList = groceryItems.map(i => ({ name: i.name, checked: i.checked }));
+
+    const historyMsgs = priorMessages.slice(-12).map(m => ({
+      role: m.sender === "user" ? "user" as const : "assistant" as const,
+      content: m.text,
+    }));
+    historyMsgs.push({ role: "user", content: userText });
+
+    setIsAiTyping(true);
+    try {
+      const res = await fetch("/api/openai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: historyMsgs, context: { fridge, pantry, groceryList } }),
+      });
+
+      if (!res.ok || !res.body) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const msgId = Date.now() + Math.random();
+      setIsAiTyping(false);
+      setMessages(prev => [...prev, { id: msgId, sender: "bot", text: "" }]);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const data = line.slice(6).trim();
+          if (!data) continue;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.content) {
+              setMessages(prev =>
+                prev.map(m => m.id === msgId ? { ...m, text: m.text + parsed.content } : m)
+              );
+              scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+            }
+          } catch { /* ignore parse errors */ }
+        }
+      }
+    } catch (err) {
+      console.error("AI chat error:", err);
+      setIsAiTyping(false);
+      pushMsg({ sender: "bot", text: "Sorry, I'm having a bit of trouble right now. Please try again! 🌿" });
+    }
   };
 
   const finalizeAdd = (itemName: string, location: "fridge" | "pantry", expiry: { date: string; daysLeft: number }) => {
@@ -203,22 +267,6 @@ export function ChatPage() {
       return;
     }
 
-    // ── Greetings ──────────────────────────────────────────────────────────
-    if (/^(hi|hey|hello|shalom|yo|sup)\b/.test(tl)) {
-      botReply(`Hey there! 👋 What would you like to do today?\n\nI can help you manage your fridge, pantry, grocery list, receipts and more!`,
-        ["Add to fridge", "Check expiry dates", "Recipe ideas", "Show grocery list"]);
-      return;
-    }
-
-    // ── Help / what can you do ─────────────────────────────────────────────
-    if (/help|what can you|what do you|how do (i|you)|capabilities|features/.test(tl)) {
-      botReply(
-        `Here's everything I can do for you 🌿\n\n🧊 **Storage** — Add & remove items from fridge/pantry\n🛒 **Grocery list** — Add, remove or clear your list\n⏰ **Expiry** — See what's expiring soon\n🧾 **Receipts** — Scan & save shopping receipts\n🍳 **Recipes** — Meal ideas from what you have\n📊 **Stats** — Spending history & insights\n\nJust type what you need!`,
-        ["Add to fridge", "What's expiring?", "Recipe ideas"],
-      );
-      return;
-    }
-
     // ── Add to grocery list ────────────────────────────────────────────────
     if (/add .+ (to |)(my |the |)(grocery|shopping|)(\s*)list/.test(tl) || /put .+ on.*(list)/.test(tl) || /add .+ to (my )?list/.test(tl)) {
       const nameMatch = tl.match(/(?:add|put)\s+(.+?)(?:\s+(?:to|on)\s+(?:my\s+|the\s+)?(?:grocery|shopping)?\s*list|$)/);
@@ -231,57 +279,6 @@ export function ChatPage() {
       }
     }
 
-    // ── Grocery list: add item (intent only) ──────────────────────────────
-    if (/grocery list|shopping list|my list|grocery/.test(tl) && /add|update|new|put/.test(tl)) {
-      botReply(`Sure! What item would you like to add to your grocery list?\n\nJust say: **"Add [item] to my list"**`, ["Add milk to my list", "Add bread to my list"]);
-      return;
-    }
-
-    // ── Show grocery list ──────────────────────────────────────────────────
-    if (/show.*(list|grocery)|what('s| is| are)? on my list|my grocery list|grocery list/.test(tl)) {
-      if (groceryItems.length === 0) {
-        botReply("Your grocery list is empty! 🛒\n\nWant me to add something?", ["Add milk", "Add bread", "Product suggestions"]);
-      } else {
-        const preview = groceryItems.slice(0, 6).map(i => `• ${i.emoji || "🛒"} ${i.name}`).join("\n");
-        const more = groceryItems.length > 6 ? `\n...and ${groceryItems.length - 6} more` : "";
-        botReply(`📋 Your grocery list (${groceryItems.length} items):\n\n${preview}${more}`, ["Add item to list", "Clear checked items"]);
-      }
-      return;
-    }
-
-    // ── Storage overview ───────────────────────────────────────────────────
-    if (/what('s| is)? in my (fridge|pantry|storage|frig)|show (my )?(fridge|pantry|storage)|storage overview|check (fridge|pantry|storage)/.test(tl)) {
-      const loc = /fridge|frig|refrigerator/.test(tl) ? "fridge" : /pantry/.test(tl) ? "pantry" : null;
-      const items = loc ? storageItems.filter(i => i.location === loc) : storageItems;
-      const label = loc ?? "storage";
-      if (items.length === 0) {
-        botReply(`Your ${label} is empty! Add items by saying **"Add [item] to ${loc ?? "fridge"}"**`, ["Add to fridge", "Add to pantry"]);
-      } else {
-        const preview = items.slice(0, 6).map(i => `• ${i.emoji || "🥫"} ${i.name} — ${i.daysLeft}d left`).join("\n");
-        const more = items.length > 6 ? `\n...and ${items.length - 6} more items` : "";
-        botReply(`${loc === "fridge" ? "🧊" : loc === "pantry" ? "📦" : "🗄️"} Your ${label} (${items.length} items):\n\n${preview}${more}`,
-          ["What's expiring soon?", "Remove an item", "Add item"]);
-      }
-      return;
-    }
-
-    // ── Expiry check ───────────────────────────────────────────────────────
-    if (/expir|soon|urgent|spoil|going bad|use up|use by|best before/.test(tl)) {
-      const expiring = storageItems
-        .filter(i => i.daysLeft !== undefined && i.daysLeft <= 5)
-        .sort((a, b) => (a.daysLeft ?? 99) - (b.daysLeft ?? 99));
-      if (expiring.length === 0) {
-        botReply("✅ Great news! Nothing in your storage is expiring within the next 5 days.\n\nYour fridge & pantry are looking fresh! 🌿", ["Show full storage", "Recipe ideas"]);
-      } else {
-        const list = expiring.slice(0, 5).map(i =>
-          `${i.daysLeft === 0 ? "🔴" : i.daysLeft! <= 2 ? "🟠" : "🟡"} **${i.name}** — ${i.daysLeft === 0 ? "expires today!" : `${i.daysLeft}d left`}`
-        ).join("\n");
-        botReply(`⏰ Items expiring soon:\n\n${list}\n\nWant me to find recipes that use these?`,
-          ["Yes, recipe ideas!", "Remove expired items", "Remind me later"]);
-      }
-      return;
-    }
-
     // ── Remove item ────────────────────────────────────────────────────────
     if (/remove|delete|throw|discard|get rid of|toss/.test(tl)) {
       const nameMatch = tl.match(/(?:remove|delete|throw(?:\s+away)?|discard|toss)\s+(.+?)(?:\s+(?:from|out of)\s+(?:the\s+)?(?:fridge|pantry|storage)?|$)/);
@@ -292,83 +289,9 @@ export function ChatPage() {
           removeStorageItem(found.id);
           botReply(`🗑️ **${found.name}** has been removed from your ${found.location}!\n\nAnything else you'd like to remove?`,
             ["Remove another item", "Show storage", "Done!"]);
-        } else {
-          const suggestions = storageItems.slice(0, 3).map(i => `Remove ${i.name}`);
-          botReply(`I couldn't find **"${cap(itemName)}"** in your storage. Here are some items you have:`,
-            suggestions.length ? suggestions : ["Show my storage"]);
+          return;
         }
-        return;
       }
-      const allItems = storageItems.slice(0, 4).map(i => `Remove ${i.name}`);
-      botReply(`Which item would you like to remove?\n\nSay: **"Remove [item name]"**\n\nOr pick from your storage:`,
-        allItems.length ? allItems : ["Show my storage"]);
-      return;
-    }
-
-    // ── Recipe ideas ───────────────────────────────────────────────────────
-    if (/recipe|cook|meal|what can i (make|cook|eat)|dinner|lunch|breakfast|dish/.test(tl)) {
-      const fridgeItems = storageItems.filter(i => i.location === "fridge").slice(0, 4).map(i => i.name);
-      const pantryItems = storageItems.filter(i => i.location === "pantry").slice(0, 3).map(i => i.name);
-      if (fridgeItems.length === 0 && pantryItems.length === 0) {
-        botReply("Your storage seems empty! Add some items first and I'll suggest recipes based on what you have 🍳",
-          ["Add to fridge", "Add to pantry"]);
-      } else {
-        const ingredients = [...fridgeItems, ...pantryItems].join(", ");
-        botReply(
-          `🍳 Based on what you have (${ingredients}), here are some ideas:\n\n🥗 **Quick Salad** — Use your fresh veggies with olive oil\n🍝 **Pasta Primavera** — Perfect with pantry pasta + fridge items\n🥘 **Stir Fry** — Fast, uses up veggies before they expire\n🥚 **Frittata** — Great way to use eggs + leftovers\n\nWant a specific recipe with any of these?`,
-          ["Pasta recipe", "Salad recipe", "Something with eggs"],
-        );
-      }
-      return;
-    }
-
-    // ── Spending / stats ───────────────────────────────────────────────────
-    if (/stat|spend|history|how much|total|budget|money|cost/.test(tl)) {
-      botReply(
-        `📊 Here's a quick overview of your spending:\n\n💰 **This month:** $312.40\n📈 **vs last month:** +$18 (6% more)\n🛒 **Total purchases:** 23\n🏪 **Favorite store:** Rami Levy\n\nFor detailed charts and annual history, check the **History** page!`,
-        ["View full history", "What did I buy most?", "How to save more?"],
-      );
-      return;
-    }
-
-    // ── Scan receipt (intent) ──────────────────────────────────────────────
-    if (/scan|receipt|upload|photo|picture|camera/.test(tl)) {
-      setView("scan");
-      botReply("📷 Switching to Scan mode! Point your camera at a **product label** to read the expiry date, or at a **receipt** to save it.");
-      return;
-    }
-
-    // ── Navigation help ────────────────────────────────────────────────────
-    if (/how (do i|to|can i) (navigate|go to|find|open|access)/.test(tl) || /where is|where can i find/.test(tl)) {
-      botReply(
-        `Here's how to navigate FreshCheck 📱\n\n🛒 **List** — Your grocery list (bottom nav)\n🗄️ **Storage** — Fridge & pantry tracker (bottom nav)\n🤖 **Chat** — That's me! (center button)\n🧾 **Receipts** — Saved receipts (bottom nav)\n📊 **History** — Annual stats (bottom nav)\n👤 **Profile** — Settings & subscription (tap ≡ menu)`,
-        ["Go to storage", "Check my list"],
-      );
-      return;
-    }
-
-    // ── Reminders ──────────────────────────────────────────────────────────
-    if (/remind|reminder|alert|notify|notification/.test(tl)) {
-      botReply(
-        `🔔 Reminders are managed in your **Profile settings**.\n\nYou can enable:\n• Expiry date alerts\n• Daily shopping reminders\n• Weekly inventory check\n\nGo to Profile → Notifications to set them up!`,
-        ["How do I find Profile?", "Check expiry dates now"],
-      );
-      return;
-    }
-
-    // ── Subscription / pricing ─────────────────────────────────────────────
-    if (/plan|subscription|pro|premium|upgrade|price|pricing|free/.test(tl)) {
-      botReply(
-        `💎 FreshCheck offers two plans:\n\n🆓 **Free** — Grocery list, basic storage, receipts\n⭐ **Pro ($4.99/mo)** — Unlimited history, AI recipes, price compare, export reports\n\nUpgrade from your **Profile → My Plan** page!`,
-        ["Tell me more about Pro", "How to upgrade?"],
-      );
-      return;
-    }
-
-    // ── Positive / done ────────────────────────────────────────────────────
-    if (/^(done|thanks|thank you|ok|okay|great|perfect|bye|goodbye|👍|good)/.test(tl)) {
-      botReply("You're welcome! 🌿 Have a fresh day!\n\nCome back anytime you need help managing your food.", ["Start over", "Add to fridge"]);
-      return;
     }
 
     // ── Add to fridge/pantry ───────────────────────────────────────────────
@@ -385,40 +308,8 @@ export function ChatPage() {
       return;
     }
 
-    // ── Generic add (just said "add" without context) ──────────────────────
-    if (/^add\s*$|^add item|add something/.test(tl) || tl === "add to fridge" || tl === "add item to fridge") {
-      setConv({ step: "await_location", itemName: "item" });
-      botReply("What item would you like to add?\n\nTry: **\"Add milk to fridge\"** or **\"Add pasta to pantry\"**");
-      return;
-    }
-
-    if (tl === "add item to pantry" || tl === "add to pantry") {
-      setConv({ step: "await_location", itemName: "item" });
-      botReply("What item would you like to add to your pantry?\n\nTry: **\"Add pasta to pantry\"**");
-      return;
-    }
-
-    if (/add item to my grocery list|add .+ to (my )?list|add item to grocery/.test(tl)) {
-      botReply("What item would you like to add to your grocery list?\n\nSay: **\"Add [item name] to my list\"**",
-        ["Add milk to my list", "Add bread to my list", "Add eggs to my list"]);
-      return;
-    }
-
-    if (/remove item|remove.+storage|delete item/.test(tl)) {
-      if (storageItems.length === 0) {
-        botReply("Your storage is empty — nothing to remove! Want to add some items?", ["Add to fridge", "Add to pantry"]);
-      } else {
-        const picks = storageItems.slice(0, 4).map(i => `Remove ${i.name}`);
-        botReply(`Which item would you like to remove?\n\nSay: **"Remove [item name]"**`, picks);
-      }
-      return;
-    }
-
-    // ── Fallback ───────────────────────────────────────────────────────────
-    botReply(
-      `I'm not sure I understood that 🤔\n\nHere are some things I can help with:\n• **"Add milk to fridge"**\n• **"What's expiring soon?"**\n• **"Add bread to my list"**\n• **"Give me recipe ideas"**\n• **"Show my storage"**`,
-      ["Add to fridge", "Check expiry", "Recipe ideas", "Help"],
-    );
+    // ── Everything else → real AI ──────────────────────────────────────────
+    sendToAI(t, messages);
   };
 
   const handleSend = () => {
@@ -547,7 +438,13 @@ export function ChatPage() {
                       </div>
                       <div className="space-y-2 max-w-[80%]">
                         <div className={`px-4 py-3 rounded-2xl text-sm ${msg.sender === "user" ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-card border border-white/8 rounded-tl-sm text-white/85"}`}>
-                          {renderText(msg.text)}
+                          {msg.sender === "bot" && msg.text === "" ? (
+                            <span className="flex items-center gap-1 py-0.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce" style={{ animationDelay: "0ms" }} />
+                              <span className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce" style={{ animationDelay: "150ms" }} />
+                              <span className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce" style={{ animationDelay: "300ms" }} />
+                            </span>
+                          ) : renderText(msg.text)}
                         </div>
                         {msg.suggestions && (
                           <div className="flex flex-wrap gap-1.5">
@@ -565,15 +462,32 @@ export function ChatPage() {
                       </div>
                     </motion.div>
                   ))}
+                  {isAiTyping && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex gap-2.5"
+                    >
+                      <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-base mt-0.5 bg-card border border-white/10 shadow-sm">🌿</div>
+                      <div className="bg-card border border-white/8 rounded-2xl rounded-tl-sm px-4 py-3">
+                        <span className="flex items-center gap-1 py-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce" style={{ animationDelay: "0ms" }} />
+                          <span className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce" style={{ animationDelay: "150ms" }} />
+                          <span className="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce" style={{ animationDelay: "300ms" }} />
+                        </span>
+                      </div>
+                    </motion.div>
+                  )}
                 </div>
               </div>
 
               {/* ── Input bar ────────────────────────────────────────────── */}
               <div className="px-4 py-3 bg-background border-t border-white/5 flex-shrink-0">
-                <div className="flex items-center gap-2 bg-card border border-white/10 rounded-full px-2 py-1.5 shadow-lg">
+                <div className={`flex items-center gap-2 bg-card border rounded-full px-2 py-1.5 shadow-lg transition-colors ${isAiTyping ? "border-primary/30" : "border-white/10"}`}>
                   <button
                     onClick={() => setView("scan")}
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:bg-white/5 transition-colors flex-shrink-0"
+                    disabled={isAiTyping}
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:bg-white/5 transition-colors flex-shrink-0 disabled:opacity-40"
                   >
                     <Camera className="w-5 h-5" />
                   </button>
@@ -581,11 +495,12 @@ export function ChatPage() {
                     type="text"
                     value={input}
                     onChange={e => setInput(e.target.value)}
-                    onKeyDown={e => e.key === "Enter" && handleSend()}
-                    placeholder="Ask me anything..."
-                    className="flex-1 bg-transparent border-none text-sm focus:outline-none text-white placeholder:text-white/30"
+                    onKeyDown={e => e.key === "Enter" && !isAiTyping && handleSend()}
+                    placeholder={isAiTyping ? "AI is thinking..." : "Ask me anything..."}
+                    disabled={isAiTyping}
+                    className="flex-1 bg-transparent border-none text-sm focus:outline-none text-white placeholder:text-white/30 disabled:opacity-60"
                   />
-                  {input.trim() ? (
+                  {input.trim() && !isAiTyping ? (
                     <button
                       onClick={handleSend}
                       className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-md transition-transform active:scale-95 flex-shrink-0"
@@ -593,7 +508,7 @@ export function ChatPage() {
                       <Send className="w-4 h-4 ml-0.5" />
                     </button>
                   ) : (
-                    <button className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:bg-white/5 flex-shrink-0">
+                    <button disabled={isAiTyping} className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:bg-white/5 flex-shrink-0 disabled:opacity-40">
                       <Mic className="w-5 h-5" />
                     </button>
                   )}
